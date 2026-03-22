@@ -1,15 +1,16 @@
-import React, { useState, useEffect } from 'react';
-import { Sparkles, Lock, Link2Off, Plus, Layers, Bookmark, FileText, Video, Wand2, Shuffle, ChevronDown, UploadCloud, Library, Menu, Search, FilePlus, Clock, Folder, Settings, User, X, LayoutGrid, List, ArrowLeft, Check, MoreHorizontal, ExternalLink, BookOpen, GraduationCap, Zap, MessageCircle, Tv, Music, Youtube, Twitter, CheckCircle2 } from 'lucide-react';
+import React, { useState, useEffect, useRef, useCallback } from 'react';
+import { Sparkles, Lock, Link2Off, Plus, Bookmark, FileText, Wand2, Shuffle, UploadCloud, Menu, Search, FilePlus, Clock, Folder, Settings, User, X, LayoutGrid, List, ArrowLeft, Check, MoreHorizontal, ExternalLink, Zap, Youtube, CheckCircle2 } from 'lucide-react';
+import { SiXiaohongshu, SiZhihu, SiBilibili, SiTiktok, SiX, SiGoogle, SiWechat } from 'react-icons/si';
 import { motion, AnimatePresence } from 'motion/react';
 
 const PLATFORMS = [
-  { id: 'xhs', name: '小红书', desc: '收藏 / 赞过', color: 'bg-[#D47A7A]', icon: '小' },
-  { id: 'zhihu', name: '知乎', desc: '收藏夹', color: 'bg-[#6B9AC4]', icon: '知' },
-  { id: 'jike', name: '即刻', desc: '点赞 / 收藏', color: 'bg-[#D4B47A]', icon: '即' },
-  { id: 'bilibili', name: '哔哩哔哩', desc: '稍后再看 / 收藏', color: 'bg-[#D48A9A]', icon: '哔' },
-  { id: 'douyin', name: '抖音', desc: '喜欢 / 收藏', color: 'bg-[#4A4C54]', icon: '音' },
-  { id: 'twitter', name: 'Twitter', desc: 'Bookmarks', color: 'bg-[#7AB4D4]', icon: 'Tw' },
-  { id: 'google', name: 'Google', desc: 'Saved Links', color: 'bg-[#FFFFFF]', textColor: 'text-[#4A4C54]', border: 'border border-[#EAE8E3]', icon: 'G' },
+  { id: 'xhs', name: '小红书', desc: '收藏 / 赞过', color: 'bg-[#FF2442]', icon: SiXiaohongshu },
+  { id: 'zhihu', name: '知乎', desc: '收藏夹', color: 'bg-[#0066FF]', icon: SiZhihu },
+  { id: 'jike', name: '即刻', desc: '点赞 / 收藏', color: 'bg-[#FFE411]', textColor: 'text-[#2C2C2C]', icon: Zap },
+  { id: 'bilibili', name: '哔哩哔哩', desc: '稍后再看 / 收藏', color: 'bg-[#FB7299]', icon: SiBilibili },
+  { id: 'douyin', name: '抖音', desc: '喜欢 / 收藏', color: 'bg-[#1C1C1E]', icon: SiTiktok },
+  { id: 'twitter', name: 'X (Twitter)', desc: 'Bookmarks', color: 'bg-[#000000]', icon: SiX },
+  { id: 'google', name: 'Google', desc: 'Saved Links', color: 'bg-[#FFFFFF]', textColor: 'text-[#4A4C54]', border: 'border border-[#EAE8E3]', icon: SiGoogle },
 ];
 
 // --- Views ---
@@ -31,40 +32,277 @@ const PLATFORM_TAGS: Record<string, { name: string, color: string }> = {
   jike: { name: '即刻', color: 'bg-[#FFE411] text-[#2C2C2C]' },
   bilibili: { name: '哔哩哔哩', color: 'bg-[#FB7299] text-white' },
   wechat: { name: '微信读书', color: 'bg-[#16A55D] text-white' },
+  douyin: { name: '抖音', color: 'bg-[#1C1C1E] text-white' },
+  twitter: { name: 'X', color: 'bg-[#000000] text-white' },
+  google: { name: 'Google', color: 'bg-white text-[#4A4C54] border border-[#EAE8E3]' },
 };
 
 const MOCK_CARDS_DATA = [
-  { id: '1', platform: 'xhs', title: 'B端产品经理如何做竞品分析？', category: 'pm', image: 'https://picsum.photos/seed/pm1/400/300' },
-  { id: '2', platform: 'zhihu', title: '俞军产品方法论：用户价值公式', category: 'pm', image: 'https://picsum.photos/seed/pm2/400/300' },
-  { id: '3', platform: 'jike', title: 'Sora 核心原理解析：世界模型', category: 'ai', image: 'https://picsum.photos/seed/ai1/400/300' },
-  { id: '4', platform: 'bilibili', title: 'Cursor 终极使用指南：10倍开发效率', category: 'ai', image: 'https://picsum.photos/seed/ai2/400/300' },
-  { id: '5', platform: 'xhs', title: '空气炸锅美食合集：有手就会', category: 'cooking', image: 'https://picsum.photos/seed/cook1/400/300' },
-  { id: '6', platform: 'wechat', title: '《厨艺的常识》读书笔记', category: 'cooking', image: 'https://picsum.photos/seed/cook2/400/300' },
-  { id: '7', platform: 'jike', title: 'Figma 2024 新特性盘点', category: 'design', image: 'https://picsum.photos/seed/design1/400/300' },
-  { id: '8', platform: 'zhihu', title: '莫兰蒂色系在网页设计中的应用', category: 'design', image: 'https://picsum.photos/seed/design2/400/300' },
-  { id: '9', platform: 'bilibili', title: '版式设计基础：对齐与留白', category: 'design', image: 'https://picsum.photos/seed/design3/400/300' },
-  { id: '10', platform: 'xhs', title: '周末快手菜：番茄牛腩焖饭', category: 'cooking', image: 'https://picsum.photos/seed/cook3/400/300' },
-  { id: '11', platform: 'jike', title: 'AI 绘画 Midjourney 提示词进阶', category: 'ai', image: 'https://picsum.photos/seed/ai3/400/300' },
-  { id: '12', platform: 'zhihu', title: '如何构建产品的数据指标体系？', category: 'pm', image: 'https://picsum.photos/seed/pm3/400/300' },
-  { id: '13', platform: 'wechat', title: '《设计心理学》：好设计的原则', category: 'read', image: 'https://picsum.photos/seed/read1/400/300' },
-  { id: '14', platform: 'xhs', title: '10个提升幸福感的桌面好物', category: 'uncategorized', image: 'https://picsum.photos/seed/desk/400/300' },
-  { id: '15', platform: 'bilibili', title: '大模型时代的交互设计范式', category: 'design', image: 'https://picsum.photos/seed/design4/400/300' },
-  { id: '16', platform: 'jike', title: '独立开发者的第一款产品怎么做？', category: 'pm', image: 'https://picsum.photos/seed/pm4/400/300' },
-  { id: '17', platform: 'wechat', title: '《纳瓦尔宝典》核心思想总结', category: 'read', image: 'https://picsum.photos/seed/read2/400/300' },
-  { id: '18', platform: 'xhs', title: '减脂期也能吃的低卡甜品', category: 'cooking', image: 'https://picsum.photos/seed/cook4/400/300' },
-  { id: '19', platform: 'zhihu', title: '如何评价 GPT-4o 的多模态能力？', category: 'ai', image: 'https://picsum.photos/seed/ai4/400/300' },
-  { id: '20', platform: 'bilibili', title: '色彩心理学：品牌设计中的颜色密码', category: 'design', image: 'https://picsum.photos/seed/design5/400/300' },
-  { id: '21', platform: 'jike', title: '个人知识管理系统构建指南', category: 'read', image: 'https://picsum.photos/seed/read3/400/300' },
-  { id: '22', platform: 'wechat', title: '《思考，快与慢》读书心得', category: 'read', image: 'https://picsum.photos/seed/read4/400/300' },
-  { id: '23', platform: 'xhs', title: '极简主义生活方式的5个建议', category: 'uncategorized', image: 'https://picsum.photos/seed/life1/400/300' },
-  { id: '24', platform: 'zhihu', title: '产品经理需要懂技术吗？', category: 'pm', image: 'https://picsum.photos/seed/pm5/400/300' },
-].map(card => ({
-  ...card,
-  link: `https://example.com/post/${card.id}`,
-  tags: [CATEGORIES.find(c => c.id === card.category)?.name || '标签', '干货', '收藏'],
-  summary: `这是关于“${card.title}”的核心摘要。文章主要探讨了该领域的发展趋势、核心方法论以及实操技巧，帮助读者快速掌握关键信息。`,
-  originalText: `【${card.title}】的完整内容如下：\n\n在当前的行业背景下，我们需要深入理解这一主题的核心价值。首先，从宏观角度来看，这不仅是一个趋势，更是必然的选择。\n\n其次，在具体落地时，我们需要注意以下几个关键点：\n1. 明确目标与定位\n2. 制定详细的执行计划\n3. 持续跟进与优化反馈\n\n最后，希望这篇文章能给你带来启发，欢迎在评论区交流你的看法！`
-}));
+  {
+    id: '1',
+    platform: 'xhs',
+    title: '从 0 到 1 搭建 SaaS 数据看板，踩过的 7 个坑',
+    category: 'pm',
+    image: 'https://picsum.photos/seed/pm1/400/300',
+    link: 'https://example.com/post/1',
+    tags: ['SaaS', '数据看板', '复盘'],
+    summary: '作者把一次真实的 B 端数据平台上线过程拆得很细，尤其强调“先定义动作，再定义指标”。最有价值的是那句：别让 dashboard 变成漂亮的墓碑，而要变成团队每天会打开的驾驶舱。',
+    originalText: `项目早期我一口气堆了 32 个指标，结果老板只问了三个问题：新增从哪来、流失为什么涨、这个月要不要投放。\n\n后来我把看板重做成三层：北极星指标、业务漏斗、异常预警。每一层只解决一个决策问题，产品和运营终于愿意在周会上用它。\n\n如果你也在做 B 端看板，先别想着“全”，先想“谁会因此做出什么动作”。`,
+  },
+  {
+    id: '2',
+    platform: 'zhihu',
+    title: '用户价值不是一句口号：我怎样把“伪需求”挡在立项会外',
+    category: 'pm',
+    image: 'https://picsum.photos/seed/pm2/400/300',
+    link: 'https://example.com/post/2',
+    tags: ['需求分析', '用户研究', '优先级'],
+    summary: '这篇内容把“用户想要”和“用户真的会用”区分得很清楚。它给了一个很好用的判断框架：频率、替代方案、付出成本、可验证路径。',
+    originalText: `一个需求听起来越兴奋，越要追问：它具体替代了用户哪一步麻烦？\n\n我现在做立项会，会逼自己回答四个问题：谁在痛、为什么现在痛、现在怎么凑合、上线后怎么验证。答不上来两项，基本不会排期。\n\n不是要冷酷，而是为了把有限的开发时间给真正能改变行为的功能。`,
+  },
+  {
+    id: '3',
+    platform: 'jike',
+    title: '用 Cursor 两小时写完一个 Chrome 插件，最有用的不是补全，是对话式重构',
+    category: 'ai',
+    image: 'https://picsum.photos/seed/ai1/400/300',
+    link: 'https://example.com/post/3',
+    tags: ['Cursor', 'AI 编程', '插件开发'],
+    summary: '作者没有神化 AI，而是很诚实地写出它在哪些地方真省时间：搭骨架、改命名、补边界。真正提效的点，是把“我要怎么改”变成“我想达到什么效果”。',
+    originalText: `以前我写插件最烦的是拆文件和改结构，逻辑并不难，耗的是零碎耐心。\n\n这次我先让 Cursor 帮我生成 popup、content script、storage 的最小工程，再在对话里不断说“把这段职责拆开”“把命名改成用户语言”“补充异常提示”。\n\n最后发现，AI 最适合做的是帮你把半成品变成像样的成品，而不是从 0 代替你思考。`,
+  },
+  {
+    id: '4',
+    platform: 'bilibili',
+    title: '我终于听懂了世界模型：不是 AI 会想象，而是它先学会“下一秒会发生什么”',
+    category: 'ai',
+    image: 'https://picsum.photos/seed/ai2/400/300',
+    link: 'https://example.com/post/4',
+    tags: ['世界模型', '多模态', 'Sora'],
+    summary: '视频把世界模型解释得非常接地气：给模型的不是答案，而是一连串状态变化。最妙的是拿“桌上的杯子被推倒”举例，让抽象概念突然变得能脑补。',
+    originalText: `以前我总把世界模型理解成“更大的记忆库”，后来才意识到不是。\n\n关键在于，模型不只记住杯子长什么样，而是理解“手碰到杯子后，杯子大概率会倒、液体会洒、桌面会变湿”。这是一种对连续变化的预测能力。\n\n所以它厉害的地方，不是知道很多，而是能在状态之间建立稳定关系。`,
+  },
+  {
+    id: '5',
+    platform: 'xhs',
+    title: '一个人住也要好好吃饭：15 分钟能做完的日式牛丼',
+    category: 'cooking',
+    image: 'https://picsum.photos/seed/cook1/400/300',
+    link: 'https://example.com/post/5',
+    tags: ['快手菜', '一人食', '牛丼'],
+    summary: '配方不复杂，但很讲究“锅里顺序”。先炒洋葱把甜味逼出来，再下牛肉和酱汁，最后让半熟蛋把整个口感兜住，读完真的会想立刻下楼买洋葱。',
+    originalText: `这道牛丼最难的不是调味，而是别把牛肉煮老。\n\n作者建议先用少量黄油和洋葱把锅底香气铺出来，再加酱油、味淋和一点点糖，等汤汁滚起来之后再下肥牛，十几秒就够。\n\n盛饭的时候别怕留一点汤，它会让米饭有种“刚刚好被照顾过”的味道。`,
+  },
+  {
+    id: '6',
+    platform: 'wechat',
+    title: '厨房新手的调味地图：为什么你总觉得“差一点意思”',
+    category: 'cooking',
+    image: 'https://picsum.photos/seed/cook2/400/300',
+    link: 'https://example.com/post/6',
+    tags: ['调味', '做饭入门', '家常菜'],
+    summary: '这篇文章很适合不会做饭但想开始的人。它不是给你死配方，而是教你怎么判断一道菜缺的是盐、酸、鲜，还是香气层次。',
+    originalText: `很多人做饭失败，不是不会炒，而是不知道自己在修什么味。\n\n作者把调味拆成四件事：提底味、拉层次、补尾韵、留记忆点。比如番茄炒蛋，盐是底味，糖拉出层次，锅边一点醋能把香气提起来。\n\n学会这个思路后，就算没有菜谱，也能把“能吃”慢慢变成“想再来一碗”。`,
+  },
+  {
+    id: '7',
+    platform: 'jike',
+    title: 'Figma Auto Layout 真正好用的瞬间：不是排版，而是让改需求不再痛苦',
+    category: 'design',
+    image: 'https://picsum.photos/seed/design1/400/300',
+    link: 'https://example.com/post/7',
+    tags: ['Figma', 'Auto Layout', '设计协作'],
+    summary: '作者把 Auto Layout 从“高级技巧”讲成了“团队求生工具”。尤其那句“设计稿不是海报，是会被反复打断重排的系统”，特别戳人。',
+    originalText: `以前我做页面，最怕产品说“把这块移到上面，再多一行说明”。\n\n后来我强迫自己所有组件都用 Auto Layout 搭，按钮、卡片、表单、弹窗，连看起来最静态的块也不例外。结果不是稿子更漂亮，而是改一次需求只需要两分钟。\n\n真正让人省命的工具，往往不是让你更炫，而是让你不崩。`,
+  },
+  {
+    id: '8',
+    platform: 'zhihu',
+    title: '高级感不是灰：莫兰迪色为什么总被用错',
+    category: 'design',
+    image: 'https://picsum.photos/seed/design2/400/300',
+    link: 'https://example.com/post/8',
+    tags: ['配色', '视觉系统', '网页设计'],
+    summary: '这篇内容最大的价值，是把“脏灰感”和“克制感”区分开了。作者提醒，莫兰迪配色不是一味降饱和，而是先控制主次，再决定谁退后。',
+    originalText: `很多人一说高级感，就把所有颜色一起降饱和，最后页面像蒙了一层雾。\n\n真正好看的莫兰迪配色，一定有一个相对明确的主角色，再给它配低饱和的陪衬色。没有主次，安静就会变成没精神。\n\n配色的关键不是“柔”，而是“有节制地柔”。`,
+  },
+  {
+    id: '9',
+    platform: 'bilibili',
+    title: '版式设计里最值钱的三个词：对齐、留白、呼吸感',
+    category: 'design',
+    image: 'https://picsum.photos/seed/design3/400/300',
+    link: 'https://example.com/post/9',
+    tags: ['版式', '排版', '信息层级'],
+    summary: '视频用大量 before/after 对比说明：很多“丑”不是缺元素，而是元素没有关系。只要把对齐线拉顺，页面就会突然显得贵起来。',
+    originalText: `我最喜欢视频里那句：不要急着加东西，先问问有没有东西该闭嘴。\n\n很多页面密密麻麻，不是信息多，而是每块都在喊。给标题留呼吸区、让按钮和说明文字站在一条秩序线上，视觉压力会立刻降下来。\n\n好的版式像好的谈吐，不抢话，但句句清楚。`,
+  },
+  {
+    id: '10',
+    platform: 'xhs',
+    title: '周末冰箱清仓计划：番茄牛腩焖饭真的会让家里变香',
+    category: 'cooking',
+    image: 'https://picsum.photos/seed/cook3/400/300',
+    link: 'https://example.com/post/10',
+    tags: ['焖饭', '周末料理', '治愈系'],
+    summary: '这是那种看完会直接收藏的内容：食材普通，步骤也不花哨，但出锅前后香气变化写得很有画面。最喜欢“米饭吸满番茄汤汁后，像被认真安慰过”这句。',
+    originalText: `牛腩先煎到边缘微焦，再和番茄一起炖，香味会更立体。\n\n作者特别提醒，焖饭时不要贪心放太多水，因为番茄本身会继续出汁。最后开盖撒一把黑胡椒和欧芹，整锅会从“家常”瞬间跳到“有点像小餐馆”。\n\n一个人也值得认真做饭，这句话在这篇里特别有说服力。`,
+  },
+  {
+    id: '11',
+    platform: 'jike',
+    title: 'Midjourney 提示词别只堆形容词，先定义镜头，再定义气氛',
+    category: 'ai',
+    image: 'https://picsum.photos/seed/ai3/400/300',
+    link: 'https://example.com/post/11',
+    tags: ['Midjourney', 'Prompt', '视觉生成'],
+    summary: '作者把提示词拆成“主体、镜头、材质、氛围、限制项”五层，特别适合刚入门的人。读完就会明白，画面感不是靠华丽词藻堆出来的，而是靠顺序和控制。',
+    originalText: `我之前写 prompt，总爱一口气塞进“高级、电影感、氛围、细节丰富”这些词，结果图像像在抽签。\n\n后来我先写主体，再写镜头距离，再补光线和材质，最后加不要什么。输出稳定太多了。\n\nAI 绘图和写 brief 很像：先把骨架搭好，修饰才有意义。`,
+  },
+  {
+    id: '12',
+    platform: 'zhihu',
+    title: '指标体系别从报表开始，先从一次用户旅程开始',
+    category: 'pm',
+    image: 'https://picsum.photos/seed/pm3/400/300',
+    link: 'https://example.com/post/12',
+    tags: ['指标体系', '用户旅程', '增长'],
+    summary: '这篇文章特别适合被 KPI 追着跑的产品经理。它提醒你，指标不是为了报周报，而是为了定位“用户在哪一步犹豫了、卡住了、放弃了”。',
+    originalText: `如果没有旅程视角，指标很容易变成一堆彼此无关的数字。\n\n作者建议先画出用户从看到、理解、尝试、留存、传播的路径，再给每一步选一到两个关键指标。这样你看到转化下滑时，才能判断是入口问题、心智问题还是体验问题。\n\n数据真正有力量的时刻，是它能帮你追到行为背后的那一下迟疑。`,
+  },
+  {
+    id: '13',
+    platform: 'wechat',
+    title: '《设计心理学》重读：好设计不是“惊艳”，是“不用解释”',
+    category: 'read',
+    image: 'https://picsum.photos/seed/read1/400/300',
+    link: 'https://example.com/post/13',
+    tags: ['设计心理学', '交互', '读书笔记'],
+    summary: '这篇读书笔记抓到了书里最耐读的地方：反馈、映射、约束。尤其适合做产品和设计的人，因为它把“用户为什么会误操作”说得非常具体。',
+    originalText: `以前我总以为顺手的产品靠的是天赋，后来才知道，很多顺手是被精心设计过的。\n\n比如按钮为什么要有按下反馈，列表为什么要给滚动惯性，危险操作为什么要二次确认——这些都不是“多余”，而是在替用户抵抗犯错。\n\n所谓高级体验，很多时候只是把理解成本悄悄拿走了。`,
+  },
+  {
+    id: '14',
+    platform: 'google',
+    title: '我把零散书签整理成了 4 个文件夹，第一次感受到“脑子变轻”',
+    category: 'uncategorized',
+    image: 'https://picsum.photos/seed/desk/400/300',
+    link: 'https://example.com/post/14',
+    tags: ['信息整理', '书签管理', '轻系统'],
+    summary: '不是方法论大文，而是一篇非常诚实的个人整理记录。作者最后只留下“待读、待做、灵感、归档”四个文件夹，意外地比复杂系统更能长期坚持。',
+    originalText: `我的书签以前分了十几类，看上去专业，实际上从来不点开。\n\n后来我把所有结构砍到只剩四类，并且规定“任何文件夹超过 30 条就必须清理”。负担一下子小了很多。\n\n系统不是为了显得聪明，而是为了让你愿意每天继续用。`,
+  },
+  {
+    id: '15',
+    platform: 'bilibili',
+    title: '大模型时代的交互设计，正在从“告诉用户怎么做”变成“陪用户一起做”',
+    category: 'design',
+    image: 'https://picsum.photos/seed/design4/400/300',
+    link: 'https://example.com/post/15',
+    tags: ['AI 产品', '交互设计', 'Agent'],
+    summary: '这支视频讲清了 AI 产品和传统工具型产品最大的差异：用户并不总是知道自己要点哪个按钮。界面开始从操作面板，变成协作空间。',
+    originalText: `过去的设计强调确定路径：点哪里、下一步去哪、结果长什么样。\n\n但在 AI 产品里，用户很多时候只有模糊意图，所以界面要承担“澄清、预览、纠偏、继续推进”的作用。不是更花哨，而是更像一个会接话的伙伴。\n\n这也是为什么很多新产品看起来像聊天框，实质上却是在重写交互逻辑。`,
+  },
+  {
+    id: '16',
+    platform: 'jike',
+    title: '独立开发第一课：别先做“梦想产品”，先做“今晚就能发出去的版本”',
+    category: 'pm',
+    image: 'https://picsum.photos/seed/pm4/400/300',
+    link: 'https://example.com/post/16',
+    tags: ['独立开发', 'MVP', '产品策略'],
+    summary: '作者的经验很务实：早期产品最大的敌人不是功能少，而是迟迟没有真实反馈。文章里那句“把羞耻感当作上线阈值”特别适合提醒完美主义者。',
+    originalText: `你觉得还不够好的地方，用户未必在乎；用户真在乎的地方，你不发出去永远猜不到。\n\n我现在做 side project，会先问自己：今晚能不能让第一个陌生人用起来？如果答案是否，那我多半还在自我感动。\n\nMVP 不一定粗糙，但一定要足够早。`,
+  },
+  {
+    id: '17',
+    platform: 'wechat',
+    title: '《纳瓦尔宝典》里最打动我的，不是赚钱，而是“把自己训练成一个安静的人”',
+    category: 'read',
+    image: 'https://picsum.photos/seed/read2/400/300',
+    link: 'https://example.com/post/17',
+    tags: ['纳瓦尔宝典', '成长', '思考'],
+    summary: '这篇笔记没有停留在金句摘抄，而是把“长期主义”和“内在平静”联系起来了。读起来不像鸡汤，更像一个人认真整理自己最近的生活重心。',
+    originalText: `以前我看到“财富自由”这种词会自动警惕，但这篇让我觉得它其实在谈别的东西。\n\n一个人能不能长期积累，往往取决于他是不是总被情绪和外部噪音拽着跑。安静不是消极，而是把注意力从比较里拿回来。\n\n很多成长，最后都是注意力管理。`,
+  },
+  {
+    id: '18',
+    platform: 'xhs',
+    title: '减脂期最幸福的一碗：酸奶麻薯碗，5 分钟搞定还不敷衍',
+    category: 'cooking',
+    image: 'https://picsum.photos/seed/cook4/400/300',
+    link: 'https://example.com/post/18',
+    tags: ['减脂餐', '甜品', '早餐灵感'],
+    summary: '这不是典型“健康但难吃”的配方，口感层次写得特别诱人：冰酸奶、软糯麻薯、脆坚果、酸甜莓果。很适合做成那种会被反复打开参考的收藏。',
+    originalText: `如果减脂餐只能靠意志力撑着，那它迟早会失败。\n\n这碗的思路很聪明：用无糖酸奶做主体，麻薯给满足感，坚果补脆感，最后让蓝莓和一点蜂蜜把情绪拉上来。不是骗自己在吃甜品，而是真的有甜品体验。\n\n健康和愉快，最好不要站在对立面。`,
+  },
+  {
+    id: '19',
+    platform: 'twitter',
+    title: 'GPT-4o 最让我惊讶的不是能看图，而是它终于更像“连续思考”而不是“单次回答”',
+    category: 'ai',
+    image: 'https://picsum.photos/seed/ai4/400/300',
+    link: 'https://example.com/post/19',
+    tags: ['GPT-4o', '多模态', '产品观察'],
+    summary: '这条长帖不是在夸模型参数，而是在聊使用感的变化。作者提到一个很准的点：当模型能持续接住上下文时，交互成本会突然大幅下降。',
+    originalText: `以前和模型对话，总像在反复开新话题；现在更像在同一个白板上继续推演。\n\n这对产品意味着什么？意味着入口可以更轻、功能可以更少，但过程反馈必须更连续。用户不想每一步都重新解释自己。\n\n模型能力提升，最终会逼着产品把“上下文”当成第一等公民。`,
+  },
+  {
+    id: '20',
+    platform: 'bilibili',
+    title: '品牌色为什么总落俗？因为你选的是“喜欢的颜色”，不是“有角色的颜色”',
+    category: 'design',
+    image: 'https://picsum.photos/seed/design5/400/300',
+    link: 'https://example.com/post/20',
+    tags: ['品牌设计', '色彩心理学', '视觉识别'],
+    summary: '视频把品牌色的选择逻辑讲得很透：不是问“好不好看”，而是问“它像不像这个品牌会说的话”。这种从人格反推视觉的方式非常适合做项目提案。',
+    originalText: `同样是蓝色，科技公司用的是效率和理性，母婴品牌可能要的是温柔和信赖。\n\n作者建议先写出品牌的三个性格词，再从明度、纯度、冷暖里找对应关系。这样挑色不会只剩下主观喜好。\n\n颜色不是装饰，它是品牌开口说的第一句话。`,
+  },
+  {
+    id: '21',
+    platform: 'jike',
+    title: '个人知识管理真正有用的时刻，是你突然需要某个想法时它能自己浮上来',
+    category: 'read',
+    image: 'https://picsum.photos/seed/read3/400/300',
+    link: 'https://example.com/post/21',
+    tags: ['知识管理', 'PKM', '卡片笔记'],
+    summary: '这条即刻很短，但观点很准：知识库不该像仓库，而该像会联想的第二大脑。与其纠结分类，不如多留下“为什么收藏它”的一句话。',
+    originalText: `我以前收藏内容只存链接，后来发现那不叫知识管理，那叫数字囤积。\n\n真正有用的做法，是在每条内容旁边补一句自己的判断：它解决了什么问题、和我现在在做的事有什么关系、未来可能在哪一刻用上。\n\n不是信息本身在帮你，而是你和信息之间的连接在帮你。`,
+  },
+  {
+    id: '22',
+    platform: 'wechat',
+    title: '《思考，快与慢》里最值得反复提醒自己的，是“别太相信刚刚冒出来的解释”',
+    category: 'read',
+    image: 'https://picsum.photos/seed/read4/400/300',
+    link: 'https://example.com/post/22',
+    tags: ['思考快与慢', '认知偏差', '读书摘记'],
+    summary: '文章把书里复杂的认知偏差讲得很平实，尤其对“系统一很会讲故事”这个点展开得很好。读完会对自己日常下判断时的笃定感多一点警惕。',
+    originalText: `很多时候我们不是先看见事实再下结论，而是先有了感觉，再迅速给感觉找理由。\n\n这本书最厉害的地方，是让你意识到“我已经想明白了”这个瞬间，往往最值得暂停一下。尤其在做产品判断、评价别人、理解数据时，都是这样。\n\n慢一点，不是拖延，而是给自己一个不被第一反应绑架的机会。`,
+  },
+  {
+    id: '23',
+    platform: 'douyin',
+    title: '最近很喜欢的生活感 vlog：把日子过慢一点，房间也会跟着变温柔',
+    category: 'uncategorized',
+    image: 'https://picsum.photos/seed/life1/400/300',
+    link: 'https://example.com/post/23',
+    tags: ['生活方式', 'vlog', '空间灵感'],
+    summary: '这条内容没什么大道理，但情绪非常对：收拾桌面、点一盏小灯、给自己煮面、把播放列表换成安静的人声。很适合作为首页里那种“不是干货，但很想留下”的卡片。',
+    originalText: `有些收藏不是为了学习，而是为了在状态很乱的时候提醒自己：生活可以被轻轻扶正。\n\n视频里最打动我的不是布置技巧，而是那个节奏。镜头不急，话也不多，但你会想把自己的晚上也过成那样。\n\n知识库里应该允许这种内容存在，它们是情绪上的书签。`,
+  },
+  {
+    id: '24',
+    platform: 'zhihu',
+    title: '产品经理到底要不要懂技术？我的答案是：至少要懂“代价”',
+    category: 'pm',
+    image: 'https://picsum.photos/seed/pm5/400/300',
+    link: 'https://example.com/post/24',
+    tags: ['产品经理', '技术沟通', '团队协作'],
+    summary: '这篇回答没有走极端路线，而是很准确地指出：产品不一定自己写代码，但一定要理解方案的代价、边界和风险。只有这样，沟通才不是“提要求”，而是一起做权衡。',
+    originalText: `懂技术最重要的收益，不是你能自己把功能写出来，而是你不会轻易说出“这个应该很简单吧”。\n\n当你知道接口依赖、状态同步、历史兼容、埋点补齐这些成本，很多讨论会自然变得更尊重现实。团队关系也会更健康。\n\n产品和开发不是对立分工，而是共同承担取舍的人。`,
+  },
+];
 
 export default function App() {
   const [currentView, setCurrentView] = useState<ViewState>('onboarding');
@@ -93,57 +331,66 @@ export default function App() {
 
   return (
     <div className="min-h-screen bg-[#F7F6F2] font-sans text-[#2C2C2C] flex flex-col items-center overflow-hidden">
-      {currentView === 'onboarding' && (
-        <OnboardingView 
-          selectedPlatforms={selectedPlatforms} 
-          setSelectedPlatforms={setSelectedPlatforms} 
-          onStart={handleStartLoading} 
-        />
-      )}
-      {currentView === 'loading' && (
-        <LoadingView 
-          selectedPlatforms={selectedPlatforms} 
-          onComplete={handleLoadingComplete} 
-        />
-      )}
-      {currentView === 'dashboard' && (
-        <DashboardView 
-          cards={cards}
-          onNewDocument={() => {
-            setEditingDoc(null);
-            setCurrentView('editor');
-          }} 
-          onOpenDocument={(doc) => {
-            setEditingDoc(doc);
-            setCurrentView('editor');
-          }}
-        />
-      )}
-      {currentView === 'editor' && (
-        <EditorView 
-          onBack={() => setCurrentView('dashboard')} 
-          initialDoc={editingDoc}
-          onSave={(updatedDoc) => {
-            if (updatedDoc.id) {
-              setCards(cards.map(c => c.id === updatedDoc.id ? { ...c, ...updatedDoc } : c));
-            } else {
-              // Handle new document
-              const newDoc = {
-                ...updatedDoc,
-                id: Math.random().toString(36).substr(2, 9),
-                scatterX: (Math.random() - 0.5) * (window.innerWidth * 0.7),
-                scatterY: (Math.random() - 0.5) * (window.innerHeight * 0.6),
-                scatterRotate: (Math.random() - 0.5) * 60,
-                platform: 'google', // Default platform for new docs
-                category: 'uncategorized',
-                tags: [],
-                image: `https://picsum.photos/seed/${Math.random()}/400/300`
-              };
-              setCards([newDoc, ...cards]);
-            }
-          }}
-        />
-      )}
+      <AnimatePresence mode="wait">
+        {currentView === 'onboarding' && (
+          <React.Fragment key="onboarding">
+            <OnboardingView 
+              selectedPlatforms={selectedPlatforms} 
+              setSelectedPlatforms={setSelectedPlatforms} 
+              onStart={handleStartLoading} 
+            />
+          </React.Fragment>
+        )}
+        {currentView === 'loading' && (
+          <React.Fragment key="loading">
+            <LoadingView 
+              selectedPlatforms={selectedPlatforms} 
+              onComplete={handleLoadingComplete} 
+            />
+          </React.Fragment>
+        )}
+        {currentView === 'dashboard' && (
+          <React.Fragment key="dashboard">
+            <DashboardView 
+              cards={cards}
+              onNewDocument={() => {
+                setEditingDoc(null);
+                setCurrentView('editor');
+              }} 
+              onOpenDocument={(doc) => {
+                setEditingDoc(doc);
+                setCurrentView('editor');
+              }}
+            />
+          </React.Fragment>
+        )}
+        {currentView === 'editor' && (
+          <React.Fragment key={editingDoc?.id ? `editor-${editingDoc.id}` : 'editor-new'}>
+            <EditorView 
+              onBack={() => setCurrentView('dashboard')} 
+              initialDoc={editingDoc}
+              onSave={(updatedDoc) => {
+                if (updatedDoc.id) {
+                  setCards(cards.map(c => c.id === updatedDoc.id ? { ...c, ...updatedDoc } : c));
+                } else {
+                  const newDoc = {
+                    ...updatedDoc,
+                    id: Math.random().toString(36).slice(2, 11),
+                    scatterX: (Math.random() - 0.5) * (window.innerWidth * 0.7),
+                    scatterY: (Math.random() - 0.5) * (window.innerHeight * 0.6),
+                    scatterRotate: (Math.random() - 0.5) * 60,
+                    platform: 'google',
+                    category: 'uncategorized',
+                    tags: [],
+                    image: `https://picsum.photos/seed/${Math.random()}/400/300`
+                  };
+                  setCards([newDoc, ...cards]);
+                }
+              }}
+            />
+          </React.Fragment>
+        )}
+      </AnimatePresence>
     </div>
   );
 }
@@ -169,11 +416,12 @@ function OnboardingView({
       initial={{ opacity: 0, y: 20 }}
       animate={{ opacity: 1, y: 0 }}
       exit={{ opacity: 0, y: -20 }}
+      transition={{ duration: 0.4, ease: 'easeOut' }}
       className="w-full flex flex-col items-center py-8 px-4 sm:py-12"
     >
       <header className="w-full max-w-6xl flex justify-between items-center mb-12 sm:mb-16">
         <div className="flex items-center gap-2 font-medium text-lg text-[#5A4A42]">
-          <Layers className="w-6 h-6 text-[#9E5A5A]" />
+          <img src="/redbeanlogo.png" className="w-7 h-7 rounded" alt="红豆" />
           <span>红豆</span>
         </div>
         <button className="text-[#8C8C8C] hover:text-[#5A4A42] transition-colors text-sm">
@@ -183,8 +431,8 @@ function OnboardingView({
 
       <main className="flex flex-col items-center w-full max-w-4xl">
         <div className="flex flex-col items-center text-center mb-10 sm:mb-12">
-          <div className="w-12 h-12 bg-white rounded-2xl shadow-sm flex items-center justify-center mb-6">
-            <Sparkles className="w-6 h-6 text-[#9E5A5A]" />
+          <div className="w-14 h-14 rounded-2xl shadow-sm flex items-center justify-center mb-6 overflow-hidden">
+            <img src="/redbeanlogo.png" className="w-full h-full object-cover" alt="红豆" />
           </div>
           <h1 className="text-3xl sm:text-4xl font-semibold mb-4 tracking-tight text-[#2C2C2C]">
             让散落的知识，重新归位
@@ -204,6 +452,7 @@ function OnboardingView({
           <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-4 md:gap-6 mb-10 sm:mb-12">
             {PLATFORMS.map((platform) => {
               const isSelected = selectedPlatforms.includes(platform.id);
+              const PlatformIcon = platform.icon;
               return (
                 <button
                   key={platform.id}
@@ -214,8 +463,8 @@ function OnboardingView({
                       : 'border-transparent bg-[#FDFDFD] hover:bg-[#F7F6F2] shadow-[0_2px_8px_rgba(0,0,0,0.02)]'
                   }`}
                 >
-                  <div className={`w-12 h-12 sm:w-14 sm:h-14 rounded-2xl flex items-center justify-center text-lg sm:text-xl font-bold mb-3 sm:mb-4 ${platform.color} ${platform.textColor || 'text-white'} ${platform.border || ''}`}>
-                    {platform.icon}
+                  <div className={`w-12 h-12 sm:w-14 sm:h-14 rounded-2xl flex items-center justify-center mb-3 sm:mb-4 ${platform.color} ${platform.textColor || 'text-white'} ${platform.border || ''}`}>
+                    <PlatformIcon className="w-6 h-6 sm:w-7 sm:h-7" />
                   </div>
                   <span className="font-medium text-[#2C2C2C] mb-1 text-sm sm:text-base">{platform.name}</span>
                   <span className="text-xs text-[#999999]">{platform.desc}</span>
@@ -320,6 +569,8 @@ function LoadingView({
     <motion.div 
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
+      exit={{ opacity: 0 }}
+      transition={{ duration: 0.4, ease: 'easeOut' }}
       className="w-full flex-1 flex flex-col items-center justify-center min-h-screen relative"
     >
       {/* Animation Area */}
@@ -333,14 +584,15 @@ function LoadingView({
         <motion.div 
           animate={{ scale: [1, 1.1, 1] }}
           transition={{ duration: 2, repeat: Infinity, ease: "easeInOut" }}
-          className="relative z-10 w-16 h-16 bg-white rounded-2xl shadow-lg flex items-center justify-center"
+          className="relative z-10 w-16 h-16 rounded-2xl shadow-lg flex items-center justify-center overflow-hidden"
         >
-          <Layers className="w-8 h-8 text-[#9E5A5A]" />
+          <img src="/redbeanlogo.png" className="w-full h-full object-cover rounded-2xl" alt="红豆" />
         </motion.div>
 
         {/* Orbiting Platforms and Particles */}
         {activePlatforms.map((platform, index) => {
           const pos = getPlatformPosition(index, activePlatforms.length);
+          const PlatformIcon = platform.icon;
           
           // Generate multiple particles per platform
           const particles = Array.from({ length: 5 });
@@ -348,29 +600,33 @@ function LoadingView({
           return (
             <React.Fragment key={platform.id}>
               {/* Platform Node */}
-              <motion.div
-                initial={{ opacity: 0, scale: 0 }}
-                animate={{ opacity: 1, scale: 1 }}
-                transition={{ delay: index * 0.1 }}
-                className={`absolute w-10 h-10 rounded-xl flex items-center justify-center shadow-md z-20 ${platform.color} ${platform.textColor || 'text-white'} ${platform.border || ''}`}
+              <div
+                className="absolute -translate-x-1/2 -translate-y-1/2"
                 style={{ 
                   left: `calc(50% + ${pos.x}px)`, 
                   top: `calc(50% + ${pos.y}px)`,
-                  transform: 'translate(-50%, -50%)'
                 }}
               >
-                <span className="text-sm font-bold">{platform.icon}</span>
-              </motion.div>
+                <motion.div
+                  initial={{ opacity: 0, scale: 0 }}
+                  animate={{ opacity: 1, scale: 1 }}
+                  transition={{ delay: index * 0.1, duration: 0.4, ease: 'easeOut' }}
+                  className={`w-10 h-10 rounded-xl flex items-center justify-center shadow-md z-20 ${platform.color} ${platform.textColor || 'text-white'} ${platform.border || ''}`}
+                >
+                  <PlatformIcon className="w-5 h-5" />
+                </motion.div>
+              </div>
 
               {/* Flying Particles */}
               {particles.map((_, pIndex) => (
-                <Particle 
-                  key={`${platform.id}-p-${pIndex}`}
-                  startX={pos.x}
-                  startY={pos.y}
-                  delay={pIndex * 0.8 + index * 0.2}
-                  color={platform.color}
-                />
+                <React.Fragment key={`${platform.id}-p-${pIndex}`}>
+                  <Particle 
+                    startX={pos.x}
+                    startY={pos.y}
+                    delay={pIndex * 0.8 + index * 0.2}
+                    color={platform.color}
+                  />
+                </React.Fragment>
               ))}
             </React.Fragment>
           );
@@ -441,7 +697,7 @@ function Particle({ startX, startY, delay, color }: { startX: number, startY: nu
         duration: 2,
         repeat: Infinity,
         delay: delay,
-        ease: "circIn"
+        ease: "easeInOut"
       }}
     >
       {type === 'bookmark' && <Bookmark className="w-3 h-3 opacity-60" />}
@@ -520,57 +776,122 @@ function ActivityHeatmap() {
   );
 }
 
+/** 精准模式：在标题、标签、摘要、分类名、平台名、正文中匹配关键词，返回得分最高的一条 */
+function findBestMatchingCard(cards: any[], rawQuery: string): any | null {
+  const query = rawQuery.trim();
+  if (!query) return null;
+
+  const qLower = query.toLowerCase();
+  let best: { card: any; score: number } | null = null;
+
+  for (const card of cards) {
+    const catName = CATEGORIES.find(c => c.id === card.category)?.name ?? '';
+    const platName = PLATFORM_TAGS[card.platform]?.name ?? '';
+    const title = String(card.title ?? '');
+    const summary = String(card.summary ?? '');
+    const tags = Array.isArray(card.tags) ? card.tags.join(' ') : '';
+    const orig = String(card.originalText ?? '');
+
+    let score = 0;
+    if (title.includes(query)) score = 100;
+    else if (title.toLowerCase().includes(qLower)) score = 95;
+    else if (tags.includes(query)) score = 85;
+    else if (tags.toLowerCase().includes(qLower)) score = 80;
+    else if (summary.includes(query)) score = 70;
+    else if (summary.toLowerCase().includes(qLower)) score = 65;
+    else if (catName.includes(query) || platName.includes(query)) score = 58;
+    else if (catName.toLowerCase().includes(qLower) || platName.toLowerCase().includes(qLower)) score = 55;
+    else if (orig.includes(query)) score = 50;
+    else if (orig.toLowerCase().includes(qLower)) score = 45;
+
+    if (score > 0 && (!best || score > best.score)) {
+      best = { card, score };
+    }
+  }
+
+  return best?.card ?? null;
+}
+
 // --- Sidebar Search Component ---
-function SidebarSearch() {
-  const [mode, setMode] = useState<'exact' | 'ai'>('ai');
+function SidebarSearch({
+  onSearch,
+  searchFeedback,
+}: {
+  onSearch: (query: string) => void;
+  searchFeedback: string | null;
+}) {
+  const [mode, setMode] = useState<'exact' | 'ai'>('exact');
   const [isFocused, setIsFocused] = useState(false);
   const [value, setValue] = useState('');
 
   const placeholderText = mode === 'exact' ? '请输入关键词' : '一句话，一搜即达';
 
-  return (
-    <div className={`relative w-full flex items-center gap-2 px-3 py-2 bg-white border rounded-xl shadow-sm transition-colors ${isFocused ? 'border-[#9E5A5A] ring-1 ring-[#9E5A5A]/10' : 'border-[#E2D5C5]'}`}>
-      <Search className={`w-4 h-4 shrink-0 transition-colors ${isFocused ? 'text-[#9E5A5A]' : 'text-[#8C7A70]'}`} />
-      
-      <div className="relative flex-1 h-7 flex items-center overflow-hidden">
-        {!isFocused && !value && (
-          <span className="absolute left-0 text-[13px] text-[#8C7A70] pointer-events-none whitespace-nowrap">
-            {placeholderText}
-          </span>
-        )}
-        <input
-          type="text"
-          value={value}
-          onChange={(e) => setValue(e.target.value)}
-          onFocus={() => setIsFocused(true)}
-          onBlur={() => setIsFocused(false)}
-          className="w-full h-full bg-transparent outline-none text-[13px] text-[#2C2C2C] placeholder-transparent caret-[#9E5A5A]"
-          placeholder={placeholderText}
-        />
-      </div>
+  /** 精准与 AI 搜暂共用同一套关键词匹配（top-1） */
+  const submitSearch = () => {
+    onSearch(value);
+  };
 
-      {/* Mode Toggle Slider */}
-      <div 
-        className="relative flex items-center bg-[#F5F3F0] rounded-lg p-0.5 shrink-0 cursor-pointer select-none" 
-        onClick={() => setMode(mode === 'exact' ? 'ai' : 'exact')}
-      >
-        <div className="relative z-10 flex items-center text-[10px] font-medium">
-          <div className={`px-2 py-1 rounded-md transition-colors ${mode === 'exact' ? 'text-[#5A4A42]' : 'text-[#999999]'}`}>
-            精准
-          </div>
-          <div className={`px-2 py-1 rounded-md transition-colors ${mode === 'ai' ? 'text-[#5A4A42]' : 'text-[#999999]'}`}>
-            AI搜
-          </div>
+  return (
+    <div className="w-full space-y-1.5">
+      <div className={`relative w-full flex items-center gap-2 px-3 py-2 bg-white border rounded-xl shadow-sm transition-colors ${isFocused ? 'border-[#9E5A5A] ring-1 ring-[#9E5A5A]/10' : 'border-[#E2D5C5]'}`}>
+        <button
+          type="button"
+          onClick={submitSearch}
+          className="shrink-0 p-0.5 rounded-md transition-colors text-[#9E5A5A] hover:bg-[#9E5A5A]/10"
+          title="搜索"
+          aria-label="搜索"
+        >
+          <Search className={`w-4 h-4 ${isFocused ? 'text-[#9E5A5A]' : ''}`} />
+        </button>
+
+        <div className="relative flex-1 h-7 flex items-center overflow-hidden min-w-0">
+          {!isFocused && !value && (
+            <span className="absolute left-0 text-[13px] text-[#8C7A70] pointer-events-none whitespace-nowrap truncate">
+              {placeholderText}
+            </span>
+          )}
+          <input
+            type="text"
+            value={value}
+            onChange={(e) => setValue(e.target.value)}
+            onFocus={() => setIsFocused(true)}
+            onBlur={() => setIsFocused(false)}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter') {
+                e.preventDefault();
+                submitSearch();
+              }
+            }}
+            className="w-full h-full bg-transparent outline-none text-[13px] text-[#2C2C2C] placeholder-transparent caret-[#9E5A5A]"
+            placeholder={placeholderText}
+          />
         </div>
-        {/* Slider Background */}
-        <motion.div
-          className="absolute top-0.5 bottom-0.5 w-[calc(50%-2px)] bg-white rounded-md shadow-sm"
-          animate={{
-            left: mode === 'exact' ? '2px' : 'calc(50%)'
-          }}
-          transition={{ type: 'spring', stiffness: 400, damping: 30 }}
-        />
+
+        {/* Mode Toggle Slider */}
+        <div
+          className="relative flex items-center bg-[#F5F3F0] rounded-lg p-0.5 shrink-0 cursor-pointer select-none"
+          onClick={() => setMode(mode === 'exact' ? 'ai' : 'exact')}
+        >
+          <div className="relative z-10 flex items-center text-[10px] font-medium">
+            <div className={`px-2 py-1 rounded-md transition-colors ${mode === 'exact' ? 'text-[#5A4A42]' : 'text-[#999999]'}`}>
+              精准
+            </div>
+            <div className={`px-2 py-1 rounded-md transition-colors ${mode === 'ai' ? 'text-[#5A4A42]' : 'text-[#999999]'}`}>
+              AI搜
+            </div>
+          </div>
+          <motion.div
+            className="absolute top-0.5 bottom-0.5 w-[calc(50%-2px)] bg-white rounded-md shadow-sm"
+            animate={{
+              left: mode === 'exact' ? '2px' : 'calc(50%)',
+            }}
+            transition={{ type: 'spring', stiffness: 400, damping: 30 }}
+          />
+        </div>
       </div>
+      {searchFeedback && (
+        <p className="text-[11px] text-[#8C7A70] px-1 leading-snug">{searchFeedback}</p>
+      )}
     </div>
   );
 }
@@ -583,22 +904,84 @@ function DashboardView({ cards, onNewDocument, onOpenDocument }: { cards: any[],
   const [viewMode, setViewMode] = useState<'canvas' | 'list'>('canvas');
   const [filterPlatform, setFilterPlatform] = useState<string>('all');
   const [filterCategory, setFilterCategory] = useState<string>('all');
+  const [highlightedCardId, setHighlightedCardId] = useState<string | null>(null);
+  /** 精准搜索成功时仅画布中央展示这一条，不展开整组分类 */
+  const [soloSearchCardId, setSoloSearchCardId] = useState<string | null>(null);
+  const [exactSearchMessage, setExactSearchMessage] = useState<string | null>(null);
+  const listRowRefs = useRef<Record<string, HTMLTableRowElement | null>>({});
+
+  const runExactSearch = useCallback(
+    (query: string) => {
+      const q = query.trim();
+      if (!q) {
+        setExactSearchMessage('请输入关键词');
+        setHighlightedCardId(null);
+        setSoloSearchCardId(null);
+        return;
+      }
+      const match = findBestMatchingCard(cards, q);
+      if (!match) {
+        setHighlightedCardId(null);
+        setSoloSearchCardId(null);
+        setExactSearchMessage('未找到匹配的卡片');
+        return;
+      }
+
+      setFilterPlatform('all');
+      setFilterCategory('all');
+      setHighlightedCardId(match.id);
+      const shortTitle =
+        match.title.length > 28 ? `${match.title.slice(0, 28)}…` : match.title;
+      setExactSearchMessage(`已定位：${shortTitle}`);
+
+      if (viewMode === 'list') {
+        setSoloSearchCardId(null);
+        setIsSidebarOpen(false);
+      } else {
+        setIsOrganized(true);
+        setExpandedCategory(null);
+        setSoloSearchCardId(match.id);
+        setIsSidebarOpen(false);
+      }
+    },
+    [cards, viewMode]
+  );
+
+  useEffect(() => {
+    if (!highlightedCardId) return;
+    const t = window.setTimeout(() => {
+      setHighlightedCardId(null);
+      setSoloSearchCardId(null);
+    }, 4500);
+    return () => window.clearTimeout(t);
+  }, [highlightedCardId]);
+
+  useEffect(() => {
+    if (!highlightedCardId || viewMode !== 'list') return;
+    const el = listRowRefs.current[highlightedCardId];
+    if (el) {
+      requestAnimationFrame(() => {
+        el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      });
+    }
+  }, [highlightedCardId, viewMode]);
 
   useEffect(() => {
     if (!isOrganized) {
       setExpandedCategory(null);
+      setSoloSearchCardId(null);
     }
   }, [isOrganized]);
 
   const [linkedPlatforms, setLinkedPlatforms] = useState([
-    { id: 'xiaohongshu', name: '小红书', icon: BookOpen, color: 'bg-[#FF2442]', linked: true, accountName: '红豆用户', accountLink: 'https://xiaohongshu.com/user/123' },
-    { id: 'zhihu', name: '知乎', icon: GraduationCap, color: 'bg-[#0066FF]', linked: true, accountName: '红豆', accountLink: 'https://zhihu.com/people/123' },
+    { id: 'xiaohongshu', name: '小红书', icon: SiXiaohongshu, color: 'bg-[#FF2442]', linked: true, accountName: '红豆用户', accountLink: 'https://xiaohongshu.com/user/123' },
+    { id: 'zhihu', name: '知乎', icon: SiZhihu, color: 'bg-[#0066FF]', linked: true, accountName: '红豆', accountLink: 'https://zhihu.com/people/123' },
     { id: 'jike', name: '即刻', icon: Zap, color: 'bg-[#FFE411]', textColor: 'text-black', linked: true, accountName: '红豆_Jike', accountLink: '' },
-    { id: 'wechat', name: '微信', icon: MessageCircle, color: 'bg-[#07C160]', linked: true, accountName: 'hongdou_wx', accountLink: '' },
-    { id: 'bilibili', name: '哔哩哔哩', icon: Tv, color: 'bg-[#FB7299]', linked: true, accountName: '红豆视频', accountLink: 'https://space.bilibili.com/123' },
-    { id: 'douyin', name: '抖音', icon: Music, color: 'bg-[#1C1C1E]', linked: false, accountName: '', accountLink: '' },
+    { id: 'wechat', name: '微信', icon: SiWechat, color: 'bg-[#07C160]', linked: true, accountName: 'hongdou_wx', accountLink: '' },
+    { id: 'bilibili', name: '哔哩哔哩', icon: SiBilibili, color: 'bg-[#FB7299]', linked: true, accountName: '红豆视频', accountLink: 'https://space.bilibili.com/123' },
+    { id: 'douyin', name: '抖音', icon: SiTiktok, color: 'bg-[#1C1C1E]', linked: false, accountName: '', accountLink: '' },
     { id: 'youtube', name: 'YouTube', icon: Youtube, color: 'bg-[#FF0000]', linked: false, accountName: '', accountLink: '' },
-    { id: 'x', name: 'X', icon: Twitter, color: 'bg-[#000000]', linked: false, accountName: '', accountLink: '' },
+    { id: 'x', name: 'X', icon: SiX, color: 'bg-[#000000]', linked: false, accountName: '', accountLink: '' },
   ]);
   const [editingPlatform, setEditingPlatform] = useState<any | null>(null);
 
@@ -611,6 +994,27 @@ function DashboardView({ cards, onNewDocument, onOpenDocument }: { cards: any[],
   const getOrganizedPosition = (card: any) => {
     const categoryCards = cards.filter(c => c.category === card.category);
     const indexInCat = categoryCards.findIndex(c => c.id === card.id);
+
+    if (soloSearchCardId) {
+      if (card.id === soloSearchCardId) {
+        return {
+          x: 0,
+          y: 0,
+          rotate: 0,
+          zIndex: 200,
+          opacity: 1,
+          scale: 1,
+        };
+      }
+      return {
+        x: 0,
+        y: 0,
+        rotate: 0,
+        zIndex: 0,
+        opacity: 0,
+        scale: 0.8,
+      };
+    }
 
     if (expandedCategory) {
       if (card.category === expandedCategory) {
@@ -673,6 +1077,8 @@ function DashboardView({ cards, onNewDocument, onOpenDocument }: { cards: any[],
     <motion.div 
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
+      exit={{ opacity: 0 }}
+      transition={{ duration: 0.4, ease: 'easeOut' }}
       className="w-full h-screen relative overflow-hidden bg-[#F7F6F2]"
     >
       {/* Sidebar Toggle Button */}
@@ -692,7 +1098,7 @@ function DashboardView({ cards, onNewDocument, onOpenDocument }: { cards: any[],
       <motion.div
         initial={{ y: '-100%' }}
         animate={{ y: isSidebarOpen ? 0 : '-100%' }}
-        transition={{ type: 'spring', damping: 25, stiffness: 200 }}
+        transition={{ type: 'spring', damping: 30, stiffness: 180 }}
         className="absolute top-0 left-0 w-full h-20 bg-white/60 backdrop-blur-xl border-b border-white/40 z-40 flex items-center justify-between px-6 pl-72"
       >
         {/* View Tabs */}
@@ -755,14 +1161,12 @@ function DashboardView({ cards, onNewDocument, onOpenDocument }: { cards: any[],
       <motion.div
         initial={{ x: '-100%' }}
         animate={{ x: isSidebarOpen ? 0 : '-100%' }}
-        transition={{ type: 'spring', damping: 25, stiffness: 200 }}
+        transition={{ type: 'spring', damping: 30, stiffness: 180 }}
         className="absolute top-0 left-0 h-full w-64 bg-white/80 backdrop-blur-2xl border-r border-white/40 z-50 flex flex-col shadow-2xl shadow-black/5"
       >
         <div className="p-6 flex items-center justify-between">
           <div className="flex items-center gap-2">
-            <div className="w-8 h-8 rounded-lg bg-[#9E5A5A] flex items-center justify-center shadow-sm">
-              <Sparkles className="w-4 h-4 text-white" />
-            </div>
+            <img src="/redbeanlogo.png" className="w-8 h-8 rounded-lg shadow-sm" alt="红豆" />
             <span className="text-xl font-bold text-[#5A4A42] tracking-wider">红豆</span>
           </div>
           <button onClick={() => setIsSidebarOpen(false)} className="p-2 text-[#8C7A70] hover:text-[#5A4A42] hover:bg-white/50 rounded-full transition-colors">
@@ -771,7 +1175,7 @@ function DashboardView({ cards, onNewDocument, onOpenDocument }: { cards: any[],
         </div>
 
         <div className="px-4 py-2">
-          <SidebarSearch />
+          <SidebarSearch onSearch={runExactSearch} searchFeedback={exactSearchMessage} />
         </div>
 
         <nav className="flex-1 px-4 py-4 flex flex-col gap-2 mt-2">
@@ -825,7 +1229,7 @@ function DashboardView({ cards, onNewDocument, onOpenDocument }: { cards: any[],
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            transition={{ duration: 0.3 }}
+            transition={{ duration: 0.4, ease: 'easeOut' }}
             className="absolute inset-0 pointer-events-none"
           >
             {/* Category Labels (Visible only when organized) */}
@@ -835,7 +1239,7 @@ function DashboardView({ cards, onNewDocument, onOpenDocument }: { cards: any[],
                 x: isSidebarOpen ? 128 : 0,
                 y: isSidebarOpen ? 40 : 0
               }}
-              transition={{ type: 'spring', damping: 25, stiffness: 200 }}
+              transition={{ type: 'spring', damping: 30, stiffness: 180 }}
             >
               {CATEGORIES.map((cat, i) => {
                 const col = i % 3;
@@ -846,23 +1250,32 @@ function DashboardView({ cards, onNewDocument, onOpenDocument }: { cards: any[],
                 const categoryCards = cards.filter(c => c.category === cat.id);
                 
                 return (
-                  <motion.div
+                  <div
                     key={`label-${cat.id}`}
-                    initial={{ opacity: 0 }}
-                    animate={{ opacity: isOrganized && !expandedCategory ? 1 : 0, y: isOrganized && !expandedCategory ? 0 : 20 }}
-                    transition={{ duration: 0.5, delay: isOrganized && !expandedCategory ? 0.2 : 0 }}
-                    className="absolute flex items-center gap-2 px-4 py-2 bg-white/90 backdrop-blur-md rounded-full shadow-sm border border-black/5 text-[#5A4A42] font-medium text-sm"
+                    className="absolute -translate-x-1/2 -translate-y-1/2"
                     style={{
                       left: `calc(50% + ${baseX}px)`,
                       top: `calc(50% + ${baseY - 180}px)`,
-                      transform: 'translate(-50%, -50%)'
                     }}
                   >
-                    {cat.name}
-                    <div className="w-5 h-5 rounded-full bg-[#F7F6F2] flex items-center justify-center">
-                      <span className="text-xs text-[#8C7A70]">{categoryCards.length}</span>
-                    </div>
-                  </motion.div>
+                    <motion.div
+                      initial={{ opacity: 0 }}
+                      animate={{
+                        opacity: isOrganized && !expandedCategory && !soloSearchCardId ? 1 : 0,
+                        y: isOrganized && !expandedCategory && !soloSearchCardId ? 0 : 20,
+                      }}
+                      transition={{
+                        duration: 0.4,
+                        delay: isOrganized && !expandedCategory && !soloSearchCardId ? 0.2 : 0,
+                      }}
+                      className="flex items-center gap-2 px-4 py-2 bg-white/90 backdrop-blur-md rounded-full shadow-sm border border-black/5 text-[#5A4A42] font-medium text-sm"
+                    >
+                      {cat.name}
+                      <div className="w-5 h-5 rounded-full bg-[#F7F6F2] flex items-center justify-center">
+                        <span className="text-xs text-[#8C7A70]">{categoryCards.length}</span>
+                      </div>
+                    </motion.div>
+                  </div>
                 );
               })}
             </motion.div>
@@ -890,22 +1303,29 @@ function DashboardView({ cards, onNewDocument, onOpenDocument }: { cards: any[],
                 x: isSidebarOpen ? 128 : 0,
                 y: isSidebarOpen ? 40 : 0
               }}
-              transition={{ type: 'spring', damping: 25, stiffness: 200 }}
+              transition={{ type: 'spring', damping: 30, stiffness: 180 }}
             >
-              {cards.map((card) => {
+              {cards.map((card, cardIndex) => {
                 const orgPos = getOrganizedPosition(card);
                 
+                const isHighlighted = highlightedCardId === card.id;
                 return (
                   <motion.div
                     key={card.id}
                     onClick={() => {
+                      if (soloSearchCardId) {
+                        onOpenDocument(card);
+                        return;
+                      }
                       if (isOrganized && !expandedCategory) {
                         setExpandedCategory(card.category);
                       } else {
                         onOpenDocument(card);
                       }
                     }}
-                    className="absolute w-64 bg-white rounded-2xl shadow-xl overflow-hidden cursor-pointer border border-black/5"
+                    className={`absolute w-64 bg-white rounded-2xl shadow-xl overflow-hidden cursor-pointer border ${
+                      isHighlighted ? 'border-[#9E5A5A] ring-4 ring-[#9E5A5A]/35 ring-offset-2 ring-offset-[#F7F6F2] z-[500]' : 'border-black/5'
+                    }`}
                     initial={{ 
                       x: card.scatterX, 
                       y: card.scatterY, 
@@ -919,20 +1339,28 @@ function DashboardView({ cards, onNewDocument, onOpenDocument }: { cards: any[],
                       rotate: isOrganized ? orgPos.rotate : card.scatterRotate,
                       scale: isOrganized ? orgPos.scale : 1,
                       opacity: isOrganized ? orgPos.opacity : 1,
-                      zIndex: isOrganized ? orgPos.zIndex : Math.floor(Math.random() * 100)
+                      zIndex: isHighlighted
+                        ? 520
+                        : isOrganized
+                          ? orgPos.zIndex
+                          : cards.length - cardIndex,
                     }}
                     transition={{ 
                       type: "spring", 
-                      stiffness: 60, 
-                      damping: 14,
-                      mass: 0.8
+                      stiffness: 80, 
+                      damping: 18,
+                      mass: 0.6
                     }}
                     style={{
                       marginLeft: '-8rem', // Half of w-64 (16rem)
                       marginTop: '-9rem', // Approximate half of height
-                      pointerEvents: (isOrganized && expandedCategory && expandedCategory !== card.category) ? 'none' : 'auto'
+                      pointerEvents:
+                        (soloSearchCardId && soloSearchCardId !== card.id) ||
+                        (isOrganized && expandedCategory && expandedCategory !== card.category)
+                          ? 'none'
+                          : 'auto',
                     }}
-                    whileHover={{ scale: 1.05, zIndex: 999 }}
+                    whileHover={{ scale: 1.05, zIndex: 999, transition: { type: 'spring', stiffness: 300, damping: 20 } }}
                   >
                     <div className="relative h-40 bg-gray-100">
                       <img src={card.image} alt={card.title} className="w-full h-full object-cover" referrerPolicy="no-referrer" />
@@ -980,7 +1408,7 @@ function DashboardView({ cards, onNewDocument, onOpenDocument }: { cards: any[],
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -20 }}
-            transition={{ duration: 0.3 }}
+            transition={{ duration: 0.4, ease: 'easeOut' }}
             className="absolute inset-0 overflow-y-auto z-20"
           >
             <div 
@@ -1023,10 +1451,15 @@ function DashboardView({ cards, onNewDocument, onOpenDocument }: { cards: any[],
                     {filteredCards.map((card, idx) => (
                       <motion.tr 
                         key={card.id}
+                        ref={(el) => {
+                          listRowRefs.current[card.id] = el;
+                        }}
                         initial={{ opacity: 0, y: 10 }}
                         animate={{ opacity: 1, y: 0 }}
                         transition={{ delay: idx * 0.05 }}
-                        className="border-b border-black/5 hover:bg-white/50 transition-colors group"
+                        className={`border-b border-black/5 hover:bg-white/50 transition-colors group ${
+                          highlightedCardId === card.id ? 'bg-[#9E5A5A]/12 ring-2 ring-inset ring-[#9E5A5A]/40' : ''
+                        }`}
                       >
                         <td className="py-4 px-6">
                           <div className="flex items-center gap-4">
@@ -1198,6 +1631,7 @@ function EditorView({ onBack, initialDoc, onSave }: { onBack: () => void, initia
       initial={{ opacity: 0, y: 20 }}
       animate={{ opacity: 1, y: 0 }}
       exit={{ opacity: 0, y: -20 }}
+      transition={{ duration: 0.4, ease: 'easeOut' }}
       className="w-full h-screen bg-white flex flex-col z-50"
     >
       {/* Editor Header */}
@@ -1293,4 +1727,3 @@ function EditorView({ onBack, initialDoc, onSave }: { onBack: () => void, initia
     </motion.div>
   );
 }
-
