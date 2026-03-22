@@ -1,16 +1,16 @@
 import React, { useState, useEffect, useRef, useCallback } from 'react';
-import { Sparkles, Lock, Link2Off, Plus, Bookmark, FileText, Wand2, Shuffle, UploadCloud, Menu, Search, FilePlus, Clock, Folder, Settings, User, X, LayoutGrid, List, ArrowLeft, Check, MoreHorizontal, ExternalLink, Zap, Youtube, CheckCircle2 } from 'lucide-react';
-import { SiXiaohongshu, SiZhihu, SiBilibili, SiTiktok, SiX, SiGoogle, SiWechat } from 'react-icons/si';
+import { Sparkles, Lock, Link2Off, Plus, Bookmark, FileText, Wand2, Shuffle, UploadCloud, Menu, Search, FilePlus, Clock, Folder, Settings, User, X, LayoutGrid, List, ArrowLeft, Check, MoreHorizontal, ExternalLink, Zap, Youtube, CheckCircle2, SlidersHorizontal, Pencil, Globe } from 'lucide-react';
+import { SiXiaohongshu, SiBilibili, SiTiktok, SiX, SiWechat } from 'react-icons/si';
 import { motion, AnimatePresence } from 'motion/react';
 
 const PLATFORMS = [
-  { id: 'xhs', name: '小红书', desc: '收藏 / 赞过', color: 'bg-[#FF2442]', icon: SiXiaohongshu },
-  { id: 'zhihu', name: '知乎', desc: '收藏夹', color: 'bg-[#0066FF]', icon: SiZhihu },
-  { id: 'jike', name: '即刻', desc: '点赞 / 收藏', color: 'bg-[#FFE411]', textColor: 'text-[#2C2C2C]', icon: Zap },
-  { id: 'bilibili', name: '哔哩哔哩', desc: '稍后再看 / 收藏', color: 'bg-[#FB7299]', icon: SiBilibili },
-  { id: 'douyin', name: '抖音', desc: '喜欢 / 收藏', color: 'bg-[#1C1C1E]', icon: SiTiktok },
-  { id: 'twitter', name: 'X (Twitter)', desc: 'Bookmarks', color: 'bg-[#000000]', icon: SiX },
-  { id: 'google', name: 'Google', desc: 'Saved Links', color: 'bg-[#FFFFFF]', textColor: 'text-[#4A4C54]', border: 'border border-[#EAE8E3]', icon: SiGoogle },
+  { id: 'xhs', name: '小红书', desc: '收藏 / 赞过', icon: '/icons/xiaohongshu.png' },
+  { id: 'zhihu', name: '知乎', desc: '收藏夹', icon: '/icons/zhihu.png' },
+  { id: 'jike', name: '即刻', desc: '点赞 / 收藏', icon: '/icons/jike.png' },
+  { id: 'bilibili', name: '哔哩哔哩', desc: '稍后再看 / 收藏', icon: '/icons/bilibili.png' },
+  { id: 'douyin', name: '抖音', desc: '喜欢 / 收藏', icon: '/icons/douyin.png' },
+  { id: 'twitter', name: 'X (Twitter)', desc: 'Bookmarks', icon: '/icons/X.png' },
+  { id: 'google', name: 'Google', desc: 'Saved Links', icon: '/icons/google.png' },
 ];
 
 // --- Views ---
@@ -26,15 +26,15 @@ const CATEGORIES = [
   { id: 'uncategorized', name: '待分类' },
 ];
 
-const PLATFORM_TAGS: Record<string, { name: string, color: string }> = {
-  xhs: { name: '小红书', color: 'bg-[#FF2442] text-white' },
-  zhihu: { name: '知乎', color: 'bg-[#0066FF] text-white' },
-  jike: { name: '即刻', color: 'bg-[#FFE411] text-[#2C2C2C]' },
-  bilibili: { name: '哔哩哔哩', color: 'bg-[#FB7299] text-white' },
-  wechat: { name: '微信读书', color: 'bg-[#16A55D] text-white' },
-  douyin: { name: '抖音', color: 'bg-[#1C1C1E] text-white' },
-  twitter: { name: 'X', color: 'bg-[#000000] text-white' },
-  google: { name: 'Google', color: 'bg-white text-[#4A4C54] border border-[#EAE8E3]' },
+const PLATFORM_TAGS: Record<string, { name: string, icon?: string }> = {
+  xhs: { name: '小红书', icon: '/icons/xiaohongshu.png' },
+  zhihu: { name: '知乎', icon: '/icons/zhihu.png' },
+  jike: { name: '即刻', icon: '/icons/jike.png' },
+  bilibili: { name: '哔哩哔哩', icon: '/icons/bilibili.png' },
+  wechat: { name: '微信读书', icon: '/icons/weixindushu.png' },
+  douyin: { name: '抖音', icon: '/icons/douyin.png' },
+  twitter: { name: 'X', icon: '/icons/X.png' },
+  google: { name: 'Google', icon: '/icons/google.png' },
 };
 
 const MOCK_CARDS_DATA = [
@@ -419,27 +419,17 @@ function OnboardingView({
       transition={{ duration: 0.4, ease: 'easeOut' }}
       className="w-full flex flex-col items-center py-8 px-4 sm:py-12"
     >
-      <header className="w-full max-w-6xl flex justify-between items-center mb-12 sm:mb-16">
-        <div className="flex items-center gap-2 font-medium text-lg text-[#5A4A42]">
-          <img src="/redbeanlogo.png" className="w-7 h-7 rounded" alt="红豆" />
-          <span>红豆</span>
-        </div>
-        <button className="text-[#8C8C8C] hover:text-[#5A4A42] transition-colors text-sm">
-          稍后设置
-        </button>
-      </header>
-
       <main className="flex flex-col items-center w-full max-w-4xl">
         <div className="flex flex-col items-center text-center mb-10 sm:mb-12">
           <div className="w-14 h-14 rounded-2xl shadow-sm flex items-center justify-center mb-6 overflow-hidden">
             <img src="/redbeanlogo.png" className="w-full h-full object-cover" alt="红豆" />
           </div>
           <h1 className="text-3xl sm:text-4xl font-semibold mb-4 tracking-tight text-[#2C2C2C]">
-            让散落的知识，重新归位
+            愿君多采撷，此物长知识
           </h1>
           <p className="text-[#7A7A7A] max-w-xl leading-relaxed text-sm sm:text-base px-4">
-            连接你常用的内容平台，我们将自动同步您的收藏与红心，<br className="hidden sm:block" />
-            在您的专属数字画布中构建结构化的知识库。
+            我们在各个平台点了无数个[收藏]，就像在感情里说了无数次[改天聊]<br className="hidden sm:block" />
+            红豆，让你放心随意收藏，让这些"改天"有个着落。
           </p>
         </div>
 
@@ -452,7 +442,7 @@ function OnboardingView({
           <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-4 md:gap-6 mb-10 sm:mb-12">
             {PLATFORMS.map((platform) => {
               const isSelected = selectedPlatforms.includes(platform.id);
-              const PlatformIcon = platform.icon;
+              const isImageIcon = typeof platform.icon === 'string';
               return (
                 <button
                   key={platform.id}
@@ -463,8 +453,12 @@ function OnboardingView({
                       : 'border-transparent bg-[#FDFDFD] hover:bg-[#F7F6F2] shadow-[0_2px_8px_rgba(0,0,0,0.02)]'
                   }`}
                 >
-                  <div className={`w-12 h-12 sm:w-14 sm:h-14 rounded-2xl flex items-center justify-center mb-3 sm:mb-4 ${platform.color} ${platform.textColor || 'text-white'} ${platform.border || ''}`}>
-                    <PlatformIcon className="w-6 h-6 sm:w-7 sm:h-7" />
+                  <div className="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl flex items-center justify-center mb-3 sm:mb-4 overflow-hidden">
+                    {isImageIcon ? (
+                      <img src={platform.icon as string} alt={platform.name} className="w-10 h-10 sm:w-12 sm:h-12 object-contain" />
+                    ) : (
+                      React.createElement(platform.icon as React.ComponentType<{ className?: string }>, { className: 'w-6 h-6 sm:w-7 sm:h-7' })
+                    )}
                   </div>
                   <span className="font-medium text-[#2C2C2C] mb-1 text-sm sm:text-base">{platform.name}</span>
                   <span className="text-xs text-[#999999]">{platform.desc}</span>
@@ -592,7 +586,7 @@ function LoadingView({
         {/* Orbiting Platforms and Particles */}
         {activePlatforms.map((platform, index) => {
           const pos = getPlatformPosition(index, activePlatforms.length);
-          const PlatformIcon = platform.icon;
+          const isImageIcon = typeof platform.icon === 'string';
           
           // Generate multiple particles per platform
           const particles = Array.from({ length: 5 });
@@ -611,9 +605,13 @@ function LoadingView({
                   initial={{ opacity: 0, scale: 0 }}
                   animate={{ opacity: 1, scale: 1 }}
                   transition={{ delay: index * 0.1, duration: 0.4, ease: 'easeOut' }}
-                  className={`w-10 h-10 rounded-xl flex items-center justify-center shadow-md z-20 ${platform.color} ${platform.textColor || 'text-white'} ${platform.border || ''}`}
+                  className={`w-10 h-10 rounded-xl flex items-center justify-center shadow-md z-20 overflow-hidden ${platform.color} ${platform.textColor || 'text-white'} ${platform.border || ''}`}
                 >
-                  <PlatformIcon className="w-5 h-5" />
+                  {isImageIcon ? (
+                    <img src={platform.icon as string} alt={platform.name} className="w-6 h-6 object-contain" />
+                  ) : (
+                    React.createElement(platform.icon as React.ComponentType<{ className?: string }>, { className: 'w-5 h-5' })
+                  )}
                 </motion.div>
               </div>
 
@@ -776,6 +774,27 @@ function ActivityHeatmap() {
   );
 }
 
+/** 将卡片按新分类列表重新匹配，返回更新后的 assignment 映射 */
+function autoAssignToNewCategories(
+  cards: any[],
+  currentAssignments: Record<string, string>,
+  newCategories: Array<{ id: string; name: string }>
+): Record<string, string> {
+  const result: Record<string, string> = { ...currentAssignments };
+  const fallback = newCategories[newCategories.length - 1]?.id ?? '';
+  for (const card of cards) {
+    const current = currentAssignments[card.id] ?? card.category;
+    if (newCategories.some((c) => c.id === current)) continue;
+    const haystack =
+      `${card.title} ${(card.tags ?? []).join(' ')} ${card.summary ?? ''}`.toLowerCase();
+    const matched = newCategories.find((c) =>
+      haystack.includes(c.name.toLowerCase())
+    );
+    result[card.id] = matched?.id ?? fallback;
+  }
+  return result;
+}
+
 /** 精准模式：在标题、标签、摘要、分类名、平台名、正文中匹配关键词，返回得分最高的一条 */
 function findBestMatchingCard(cards: any[], rawQuery: string): any | null {
   const query = rawQuery.trim();
@@ -910,6 +929,12 @@ function DashboardView({ cards, onNewDocument, onOpenDocument }: { cards: any[],
   const [exactSearchMessage, setExactSearchMessage] = useState<string | null>(null);
   const listRowRefs = useRef<Record<string, HTMLTableRowElement | null>>({});
 
+  const [canvasPan, setCanvasPan] = useState({ x: 0, y: 0 });
+  const [isPanning, setIsPanning] = useState(false);
+  const [panStart, setPanStart] = useState({ x: 0, y: 0 });
+  const canvasRef = useRef<HTMLDivElement>(null);
+  const [snackbar, setSnackbar] = useState<string | null>(null);
+
   const runExactSearch = useCallback(
     (query: string) => {
       const q = query.trim();
@@ -974,100 +999,146 @@ function DashboardView({ cards, onNewDocument, onOpenDocument }: { cards: any[],
   }, [isOrganized]);
 
   const [linkedPlatforms, setLinkedPlatforms] = useState([
-    { id: 'xiaohongshu', name: '小红书', icon: SiXiaohongshu, color: 'bg-[#FF2442]', linked: true, accountName: '红豆用户', accountLink: 'https://xiaohongshu.com/user/123' },
-    { id: 'zhihu', name: '知乎', icon: SiZhihu, color: 'bg-[#0066FF]', linked: true, accountName: '红豆', accountLink: 'https://zhihu.com/people/123' },
-    { id: 'jike', name: '即刻', icon: Zap, color: 'bg-[#FFE411]', textColor: 'text-black', linked: true, accountName: '红豆_Jike', accountLink: '' },
-    { id: 'wechat', name: '微信', icon: SiWechat, color: 'bg-[#07C160]', linked: true, accountName: 'hongdou_wx', accountLink: '' },
-    { id: 'bilibili', name: '哔哩哔哩', icon: SiBilibili, color: 'bg-[#FB7299]', linked: true, accountName: '红豆视频', accountLink: 'https://space.bilibili.com/123' },
-    { id: 'douyin', name: '抖音', icon: SiTiktok, color: 'bg-[#1C1C1E]', linked: false, accountName: '', accountLink: '' },
-    { id: 'youtube', name: 'YouTube', icon: Youtube, color: 'bg-[#FF0000]', linked: false, accountName: '', accountLink: '' },
-    { id: 'x', name: 'X', icon: SiX, color: 'bg-[#000000]', linked: false, accountName: '', accountLink: '' },
+    { id: 'xiaohongshu', name: '小红书', icon: '/icons/xiaohongshu.png', linked: true, accountName: '红豆用户', accountLink: 'https://xiaohongshu.com/user/123' },
+    { id: 'zhihu', name: '知乎', icon: '/icons/zhihu.png', linked: true, accountName: '红豆', accountLink: 'https://zhihu.com/people/123' },
+    { id: 'jike', name: '即刻', icon: '/icons/jike.png', linked: true, accountName: '红豆_Jike', accountLink: '' },
+    { id: 'wechat', name: '微信', icon: '/icons/weixindushu.png', linked: true, accountName: 'hongdou_wx', accountLink: '' },
+    { id: 'bilibili', name: '哔哩哔哩', icon: '/icons/bilibili.png', linked: true, accountName: '红豆视频', accountLink: 'https://space.bilibili.com/123' },
+    { id: 'douyin', name: '抖音', icon: '/icons/douyin.png', linked: false, accountName: '', accountLink: '' },
+    { id: 'youtube', name: 'YouTube', icon: '/icons/youtube.png', linked: false, accountName: '', accountLink: '' },
+    { id: 'x', name: 'X', icon: '/icons/X.png', linked: false, accountName: '', accountLink: '' },
   ]);
   const [editingPlatform, setEditingPlatform] = useState<any | null>(null);
 
+  // --- 分类方式 ---
+  const [groupMode, setGroupMode] = useState<'category' | 'platform'>('category');
+  const [userCategories, setUserCategories] = useState([...CATEGORIES]);
+  const [cardCategoryAssignments, setCardCategoryAssignments] = useState<Record<string, string>>({});
+  const [showGroupPanel, setShowGroupPanel] = useState(false);
+  const [showCategoryEditor, setShowCategoryEditor] = useState(false);
+  const [showStandardEditor, setShowStandardEditor] = useState(false);
+
+  const getCardGroupId = (card: any): string => {
+    if (groupMode === 'platform') return card.platform;
+    return cardCategoryAssignments[card.id] ?? card.category;
+  };
+
+  const activeGroups: Array<{ id: string; name: string }> =
+    groupMode === 'platform'
+      ? [
+          ...new Map(
+            cards.map((c: any) =>
+              [c.platform, { id: c.platform, name: PLATFORM_TAGS[c.platform]?.name ?? c.platform }] as [string, { id: string; name: string }]
+            )
+          ).values(),
+        ]
+      : userCategories;
+
+  const handleGroupTabClick = (tab: 'platform' | 'editStandard') => {
+    setShowGroupPanel(false);
+    if (tab === 'platform') {
+      if (groupMode === 'platform') {
+        setGroupMode('category');
+        setIsOrganized(false);
+        setExpandedCategory(null);
+        setSoloSearchCardId(null);
+        setCanvasPan({ x: 0, y: 0 });
+      } else {
+        setGroupMode('platform');
+        setIsOrganized(true);
+        setExpandedCategory(null);
+        setSoloSearchCardId(null);
+        setCanvasPan({ x: 0, y: 0 });
+      }
+    } else if (tab === 'editStandard') {
+      setShowStandardEditor(true);
+    }
+  };
+
+  const handleCanvasMouseDown = (e: React.MouseEvent) => {
+    if (e.button !== 0) return;
+    if (groupMode !== 'platform') return;
+    setIsPanning(true);
+    setPanStart({ x: e.clientX - canvasPan.x, y: e.clientY - canvasPan.y });
+  };
+
+  const handleCanvasMouseMove = (e: React.MouseEvent) => {
+    if (!isPanning) return;
+    setCanvasPan({
+      x: e.clientX - panStart.x,
+      y: e.clientY - panStart.y,
+    });
+  };
+
+  const handleCanvasMouseUp = () => {
+    setIsPanning(false);
+  };
+
+  const handleCanvasWheel = (e: React.WheelEvent) => {
+    if (groupMode !== 'platform') return;
+    e.preventDefault();
+    setCanvasPan(prev => ({
+      x: prev.x,
+      y: prev.y + e.deltaY,
+    }));
+  };
+
   const filteredCards = cards.filter(card => {
     if (filterPlatform !== 'all' && card.platform !== filterPlatform) return false;
-    if (filterCategory !== 'all' && card.category !== filterCategory) return false;
+    const effectiveCat = cardCategoryAssignments[card.id] ?? card.category;
+    if (filterCategory !== 'all' && effectiveCat !== filterCategory) return false;
     return true;
   });
 
   const getOrganizedPosition = (card: any) => {
-    const categoryCards = cards.filter(c => c.category === card.category);
-    const indexInCat = categoryCards.findIndex(c => c.id === card.id);
+    const groupId = getCardGroupId(card);
+    const groupCards = cards.filter(c => getCardGroupId(c) === groupId);
+    const indexInGroup = groupCards.findIndex(c => c.id === card.id);
 
     if (soloSearchCardId) {
       if (card.id === soloSearchCardId) {
-        return {
-          x: 0,
-          y: 0,
-          rotate: 0,
-          zIndex: 200,
-          opacity: 1,
-          scale: 1,
-        };
+        return { x: 0, y: 0, rotate: 0, zIndex: 200, opacity: 1, scale: 1 };
       }
-      return {
-        x: 0,
-        y: 0,
-        rotate: 0,
-        zIndex: 0,
-        opacity: 0,
-        scale: 0.8,
-      };
+      return { x: 0, y: 0, rotate: 0, zIndex: 0, opacity: 0, scale: 0.8 };
     }
 
     if (expandedCategory) {
-      if (card.category === expandedCategory) {
-        // Expanded grid layout
-        const cols = Math.min(4, Math.ceil(Math.sqrt(categoryCards.length)));
-        const col = indexInCat % cols;
-        const row = Math.floor(indexInCat / cols);
-        
+      if (groupId === expandedCategory) {
+        const cols = Math.min(4, Math.ceil(Math.sqrt(groupCards.length)));
+        const col = indexInGroup % cols;
+        const row = Math.floor(indexInGroup / cols);
         const cardWidth = 256;
         const cardHeight = 272;
         const gap = 40;
-        
         const gridWidth = cols * cardWidth + (cols - 1) * gap;
-        const rows = Math.ceil(categoryCards.length / cols);
+        const rows = Math.ceil(groupCards.length / cols);
         const gridHeight = rows * cardHeight + (rows - 1) * gap;
-        
         return {
           x: col * (cardWidth + gap) - gridWidth / 2 + cardWidth / 2,
           y: row * (cardHeight + gap) - gridHeight / 2 + cardHeight / 2,
           rotate: 0,
-          zIndex: 100 + indexInCat,
+          zIndex: 100 + indexInGroup,
           opacity: 1,
           scale: 1,
         };
-      } else {
-        // Hide other cards
-        return {
-          x: 0,
-          y: 0,
-          rotate: 0,
-          zIndex: 0,
-          opacity: 0,
-          scale: 0.8,
-        };
       }
+      return { x: 0, y: 0, rotate: 0, zIndex: 0, opacity: 0, scale: 0.8 };
     }
 
-    const catIndex = CATEGORIES.findIndex(c => c.id === card.category);
-    const col = catIndex % 3;
-    const row = Math.floor(catIndex / 3);
-    
-    // Calculate grid position (Wider spacing)
-    const baseX = (col - 1) * 380; 
+    const grpIndex = activeGroups.findIndex(c => c.id === groupId);
+    const safeIndex = grpIndex >= 0 ? grpIndex : activeGroups.length - 1;
+    const cols = Math.min(3, activeGroups.length);
+    const col = safeIndex % cols;
+    const row = Math.floor(safeIndex / cols);
+    const baseX = (col - (cols - 1) / 2) * 380;
     const baseY = (row - 0.5) * 400;
+    const offset = indexInGroup - (groupCards.length - 1) / 2;
 
-    // Center the stack around baseX, baseY
-    const offset = indexInCat - (categoryCards.length - 1) / 2;
-    
     return {
       x: baseX + offset * 12,
       y: baseY + offset * 12,
       rotate: offset * 4,
-      zIndex: indexInCat,
+      zIndex: indexInGroup,
       opacity: 1,
       scale: 1,
     };
@@ -1124,22 +1195,22 @@ function DashboardView({ cards, onNewDocument, onOpenDocument }: { cards: any[],
           {/* Platform Icons */}
           <div className="flex items-center gap-2 mr-2">
             {linkedPlatforms.map(platform => {
-              const Icon = platform.icon;
+              const isImageIcon = typeof platform.icon === 'string';
               return (
                 <button
                   key={platform.id}
                   onClick={() => setEditingPlatform(platform)}
-                  className={`relative w-8 h-8 rounded-full flex items-center justify-center transition-all duration-300 ${
-                    platform.linked 
-                      ? `${platform.color} shadow-sm hover:scale-110` 
-                      : 'bg-gray-200 grayscale opacity-50 hover:opacity-80 hover:scale-105'
-                  }`}
+                  className="relative w-8 h-8 flex items-center justify-center transition-all duration-300 hover:scale-110"
                   title={platform.name}
                 >
-                  <Icon className={`w-4 h-4 ${platform.linked ? (platform.textColor || 'text-white') : 'text-gray-500'}`} />
+                  {isImageIcon ? (
+                    <img src={platform.icon as string} alt={platform.name} className="w-7 h-7 object-contain" />
+                  ) : (
+                    React.createElement(platform.icon as React.ComponentType<{ className?: string }>, { className: 'w-5 h-5' })
+                  )}
                   {platform.linked && (
-                    <div className="absolute -bottom-1 -right-1 bg-white rounded-full p-[1px] shadow-sm">
-                      <CheckCircle2 className="w-3 h-3 text-green-500" />
+                    <div className="absolute -bottom-0.5 -right-0.5 bg-green-500 rounded-full p-[2px]">
+                      <CheckCircle2 className="w-2.5 h-2.5 text-white" />
                     </div>
                   )}
                 </button>
@@ -1230,9 +1301,27 @@ function DashboardView({ cards, onNewDocument, onOpenDocument }: { cards: any[],
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             transition={{ duration: 0.4, ease: 'easeOut' }}
-            className="absolute inset-0 pointer-events-none"
+            className="absolute inset-0"
+            ref={canvasRef}
+            style={{ 
+              cursor: groupMode === 'platform' && isOrganized ? (isPanning ? 'grabbing' : 'grab') : 'default',
+              overflow: 'hidden'
+            }}
+            onMouseDown={handleCanvasMouseDown}
+            onMouseMove={handleCanvasMouseMove}
+            onMouseUp={handleCanvasMouseUp}
+            onMouseLeave={handleCanvasMouseUp}
+            onWheel={handleCanvasWheel}
           >
-            {/* Category Labels (Visible only when organized) */}
+            {/* Pannable Canvas Content */}
+            <div 
+              className="absolute inset-0 pointer-events-none"
+              style={{
+                transform: `translate(${canvasPan.x}px, ${canvasPan.y}px)`,
+                transition: isPanning ? 'none' : 'transform 0.1s ease-out'
+              }}
+            >
+            {/* Category / Group Labels (Visible only when organized) */}
             <motion.div
               className="absolute top-0 left-0 w-full h-full pointer-events-none z-[100]"
               animate={{
@@ -1241,17 +1330,19 @@ function DashboardView({ cards, onNewDocument, onOpenDocument }: { cards: any[],
               }}
               transition={{ type: 'spring', damping: 30, stiffness: 180 }}
             >
-              {CATEGORIES.map((cat, i) => {
-                const col = i % 3;
-                const row = Math.floor(i / 3);
-                const baseX = (col - 1) * 380;
+              {activeGroups.map((grp, i) => {
+                const cols = Math.min(3, activeGroups.length);
+                const col = i % cols;
+                const row = Math.floor(i / cols);
+                const baseX = (col - (cols - 1) / 2) * 380;
                 const baseY = (row - 0.5) * 400;
-                
-                const categoryCards = cards.filter(c => c.category === cat.id);
-                
+
+                const groupCards = cards.filter(c => getCardGroupId(c) === grp.id);
+                const showLabel = isOrganized && !expandedCategory && !soloSearchCardId;
+
                 return (
                   <div
-                    key={`label-${cat.id}`}
+                    key={`label-${grp.id}`}
                     className="absolute -translate-x-1/2 -translate-y-1/2"
                     style={{
                       left: `calc(50% + ${baseX}px)`,
@@ -1261,18 +1352,20 @@ function DashboardView({ cards, onNewDocument, onOpenDocument }: { cards: any[],
                     <motion.div
                       initial={{ opacity: 0 }}
                       animate={{
-                        opacity: isOrganized && !expandedCategory && !soloSearchCardId ? 1 : 0,
-                        y: isOrganized && !expandedCategory && !soloSearchCardId ? 0 : 20,
+                        opacity: showLabel ? 1 : 0,
+                        y: showLabel ? 0 : 20,
                       }}
                       transition={{
                         duration: 0.4,
-                        delay: isOrganized && !expandedCategory && !soloSearchCardId ? 0.2 : 0,
+                        delay: showLabel ? 0.2 : 0,
                       }}
-                      className="flex items-center gap-2 px-4 py-2 bg-white/90 backdrop-blur-md rounded-full shadow-sm border border-black/5 text-[#5A4A42] font-medium text-sm"
+                      className="flex items-center gap-2 px-4 py-2 bg-white/90 backdrop-blur-md rounded-full shadow-sm border border-black/5 text-[#5A4A42] font-medium text-sm cursor-pointer"
+                      style={{ pointerEvents: showLabel ? 'auto' : 'none' }}
+                      onClick={() => setExpandedCategory(grp.id)}
                     >
-                      {cat.name}
+                      {grp.name}
                       <div className="w-5 h-5 rounded-full bg-[#F7F6F2] flex items-center justify-center">
-                        <span className="text-xs text-[#8C7A70]">{categoryCards.length}</span>
+                        <span className="text-xs text-[#8C7A70]">{groupCards.length}</span>
                       </div>
                     </motion.div>
                   </div>
@@ -1291,7 +1384,7 @@ function DashboardView({ cards, onNewDocument, onOpenDocument }: { cards: any[],
                   className="absolute top-28 left-1/2 -translate-x-1/2 px-6 py-3 bg-white/90 backdrop-blur-md text-[#5A4A42] rounded-full shadow-md border border-black/5 hover:bg-white transition-colors flex items-center gap-2 z-50 pointer-events-auto"
                 >
                   <ArrowLeft className="w-4 h-4" />
-                  <span className="font-medium">返回卡片组</span>
+                  <span className="font-medium">{activeGroups.find(g => g.id === expandedCategory)?.name || '返回'}</span>
                 </motion.button>
               )}
             </AnimatePresence>
@@ -1318,12 +1411,12 @@ function DashboardView({ cards, onNewDocument, onOpenDocument }: { cards: any[],
                         return;
                       }
                       if (isOrganized && !expandedCategory) {
-                        setExpandedCategory(card.category);
+                        setExpandedCategory(getCardGroupId(card));
                       } else {
                         onOpenDocument(card);
                       }
                     }}
-                    className={`absolute w-64 bg-white rounded-2xl shadow-xl overflow-hidden cursor-pointer border ${
+                    className={`absolute w-64 bg-white rounded-2xl shadow-xl overflow-hidden border cursor-pointer ${
                       isHighlighted ? 'border-[#9E5A5A] ring-4 ring-[#9E5A5A]/35 ring-offset-2 ring-offset-[#F7F6F2] z-[500]' : 'border-black/5'
                     }`}
                     initial={{ 
@@ -1356,7 +1449,7 @@ function DashboardView({ cards, onNewDocument, onOpenDocument }: { cards: any[],
                       marginTop: '-9rem', // Approximate half of height
                       pointerEvents:
                         (soloSearchCardId && soloSearchCardId !== card.id) ||
-                        (isOrganized && expandedCategory && expandedCategory !== card.category)
+                        (isOrganized && expandedCategory && expandedCategory !== getCardGroupId(card))
                           ? 'none'
                           : 'auto',
                     }}
@@ -1364,14 +1457,18 @@ function DashboardView({ cards, onNewDocument, onOpenDocument }: { cards: any[],
                   >
                     <div className="relative h-40 bg-gray-100">
                       <img src={card.image} alt={card.title} className="w-full h-full object-cover" referrerPolicy="no-referrer" />
-                      <div className={`absolute top-3 left-3 px-2 py-1 text-[10px] font-medium rounded ${PLATFORM_TAGS[card.platform]?.color || 'bg-gray-500 text-white'}`}>
-                        {PLATFORM_TAGS[card.platform]?.name || card.platform}
+                      <div className="absolute top-3 left-3 w-8 h-8 rounded-md flex items-center justify-center overflow-hidden">
+                        {PLATFORM_TAGS[card.platform]?.icon ? (
+                          <img src={PLATFORM_TAGS[card.platform]?.icon} alt={PLATFORM_TAGS[card.platform]?.name} className="w-7 h-7 object-contain" />
+                        ) : (
+                          <span className="text-[10px] font-medium text-white">{PLATFORM_TAGS[card.platform]?.name || card.platform}</span>
+                        )}
                       </div>
                     </div>
                     <div className="p-4 h-28 flex flex-col">
                       <div className="flex items-center gap-1.5 mb-2">
                         <div className="w-1.5 h-1.5 rounded-full bg-[#D4B47A]"></div>
-                        <span className="text-[11px] text-[#999999]">{CATEGORIES.find(c => c.id === card.category)?.name}</span>
+                        <span className="text-[11px] text-[#999999]">{activeGroups.find(c => c.id === getCardGroupId(card))?.name ?? '待分类'}</span>
                       </div>
                       <h3 className="text-sm font-medium text-[#2C2C2C] line-clamp-2 leading-snug">{card.title}</h3>
                     </div>
@@ -1379,28 +1476,80 @@ function DashboardView({ cards, onNewDocument, onOpenDocument }: { cards: any[],
                 );
               })}
             </motion.div>
+            </div>
 
-            {/* Action Button */}
-            <motion.button
+            {/* Bottom Action Buttons */}
+            <motion.div
               initial={{ y: 50, opacity: 0 }}
               animate={{ y: isSidebarOpen ? 100 : 0, opacity: isSidebarOpen ? 0 : 1 }}
               transition={{ delay: 0.1 }}
-              onClick={() => setIsOrganized(!isOrganized)}
-              className="absolute bottom-10 left-1/2 -translate-x-1/2 px-6 py-3 bg-[#8FA396] text-white rounded-full shadow-lg hover:bg-[#7A8F82] transition-colors flex items-center gap-2 z-50 pointer-events-auto"
+              className="absolute bottom-10 left-1/2 -translate-x-1/2 flex items-center gap-3 z-50 pointer-events-auto"
               style={{ pointerEvents: isSidebarOpen ? 'none' : 'auto' }}
             >
-              {isOrganized ? (
-                <>
-                  <Shuffle className="w-5 h-5" />
-                  <span className="font-medium">散落</span>
-                </>
-              ) : (
-                <>
-                  <Wand2 className="w-5 h-5" />
-                  <span className="font-medium">一键聚拢</span>
-                </>
-              )}
-            </motion.button>
+              {/* 分类方式入口 */}
+              <div className="relative">
+                <button
+                  onClick={() => setShowGroupPanel(!showGroupPanel)}
+                  className={`p-3 rounded-full shadow-lg transition-colors flex items-center justify-center ${
+                    showGroupPanel ? 'bg-[#5A4A42] text-white' : 'bg-white/90 backdrop-blur-md text-[#5A4A42] hover:bg-white'
+                  }`}
+                  title="分类方式"
+                >
+                  <SlidersHorizontal className="w-5 h-5" />
+                </button>
+
+                <AnimatePresence>
+                  {showGroupPanel && (
+                    <motion.div
+                      initial={{ opacity: 0, y: 10, scale: 0.95 }}
+                      animate={{ opacity: 1, y: 0, scale: 1 }}
+                      exit={{ opacity: 0, y: 10, scale: 0.95 }}
+                      transition={{ duration: 0.15 }}
+                      className="absolute bottom-14 left-1/2 -translate-x-1/2 bg-white rounded-2xl shadow-2xl border border-black/5 p-2 flex flex-col gap-1 w-48"
+                    >
+                      <button
+                        onClick={() => handleGroupTabClick('platform')}
+                        className={`flex items-center gap-3 px-4 py-2.5 rounded-xl text-sm font-medium transition-colors ${
+                          groupMode === 'platform'
+                            ? 'bg-[#F7F6F2] text-[#5A4A42]'
+                            : 'text-[#8C7A70] hover:bg-[#F7F6F2] hover:text-[#5A4A42]'
+                        }`}
+                      >
+                        <Globe className="w-4 h-4" />
+                        按平台分类
+                      </button>
+                      <button
+                        onClick={() => handleGroupTabClick('editStandard')}
+                        className="flex items-center gap-3 px-4 py-2.5 rounded-xl text-sm font-medium text-[#8C7A70] hover:bg-[#F7F6F2] hover:text-[#5A4A42] transition-colors"
+                      >
+                        <Pencil className="w-4 h-4" />
+                        修改分类标准
+                      </button>
+                    </motion.div>
+                  )}
+                </AnimatePresence>
+              </div>
+
+              {/* 一键聚拢 / 散落 */}
+              <button
+                onClick={() => {
+                  setIsOrganized(!isOrganized);
+                }}
+                className="px-6 py-3 bg-[#8FA396] text-white rounded-full shadow-lg hover:bg-[#7A8F82] transition-colors flex items-center gap-2"
+              >
+                {isOrganized ? (
+                  <>
+                    <Shuffle className="w-5 h-5" />
+                    <span className="font-medium">散落</span>
+                  </>
+                ) : (
+                  <>
+                    <Wand2 className="w-5 h-5" />
+                    <span className="font-medium">一键聚拢</span>
+                  </>
+                )}
+              </button>
+            </motion.div>
           </motion.div>
         ) : (
           <motion.div
@@ -1439,7 +1588,7 @@ function DashboardView({ cards, onNewDocument, onOpenDocument }: { cards: any[],
                           onChange={(e) => setFilterCategory(e.target.value)}
                         >
                           <option value="all">所有分类</option>
-                          {CATEGORIES.map(cat => (
+                          {activeGroups.map(cat => (
                             <option key={cat.id} value={cat.id}>{cat.name}</option>
                           ))}
                         </select>
@@ -1470,14 +1619,17 @@ function DashboardView({ cards, onNewDocument, onOpenDocument }: { cards: any[],
                           </div>
                         </td>
                         <td className="py-4 px-6">
-                          <span className={`inline-block px-2.5 py-1 text-xs font-medium rounded ${PLATFORM_TAGS[card.platform]?.color || 'bg-gray-500 text-white'}`}>
+                          <span className="inline-flex items-center gap-1.5 text-xs">
+                            {PLATFORM_TAGS[card.platform]?.icon ? (
+                              <img src={PLATFORM_TAGS[card.platform]?.icon} alt="" className="w-4 h-4 object-contain" />
+                            ) : null}
                             {PLATFORM_TAGS[card.platform]?.name || card.platform}
                           </span>
                         </td>
                         <td className="py-4 px-6">
                           <div className="flex items-center gap-1.5">
                             <div className="w-1.5 h-1.5 rounded-full bg-[#D4B47A]"></div>
-                            <span className="text-sm text-[#5A4A42]">{CATEGORIES.find(c => c.id === card.category)?.name}</span>
+                            <span className="text-sm text-[#5A4A42]">{activeGroups.find(c => c.id === getCardGroupId(card))?.name ?? '待分类'}</span>
                           </div>
                         </td>
                         <td className="py-4 px-6 text-right">
@@ -1511,7 +1663,258 @@ function DashboardView({ cards, onNewDocument, onOpenDocument }: { cards: any[],
           />
         )}
       </AnimatePresence>
+
+      {/* Category Editor Modal */}
+      <AnimatePresence>
+        {showCategoryEditor && (
+          <CategoryEditorModal
+            categories={userCategories}
+            onClose={() => setShowCategoryEditor(false)}
+            onSave={(newCats) => {
+              setUserCategories(newCats);
+              setGroupMode('category');
+              const newAssignments = autoAssignToNewCategories(cards, cardCategoryAssignments, newCats);
+              setCardCategoryAssignments(newAssignments);
+              setIsOrganized(true);
+              setExpandedCategory(null);
+              setSoloSearchCardId(null);
+              setShowCategoryEditor(false);
+            }}
+          />
+        )}
+      </AnimatePresence>
+
+      {/* Category Standard Editor Modal */}
+      <AnimatePresence>
+        {showStandardEditor && (
+          <CategoryStandardModal
+            onClose={() => setShowStandardEditor(false)}
+            onConfirmReclassify={() => {
+              setShowStandardEditor(false);
+              setIsOrganized(false);
+              setSnackbar('已记住你的习惯，从现在开始，我会按新标准记录分类。');
+              setTimeout(() => setSnackbar(null), 3000);
+            }}
+          />
+        )}
+      </AnimatePresence>
+
+      {/* Snackbar */}
+      <AnimatePresence>
+        {snackbar && (
+          <motion.div
+            initial={{ opacity: 0, y: 50 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: 50 }}
+            className="fixed bottom-24 left-1/2 -translate-x-1/2 px-6 py-3 bg-[#5A4A42] text-white rounded-full shadow-lg z-[300] flex items-center gap-2"
+          >
+            <Sparkles className="w-4 h-4 text-[#D4B47A]" />
+            <span className="text-sm font-medium">{snackbar}</span>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </motion.div>
+  );
+}
+
+// --- Category Editor Modal ---
+function CategoryEditorModal({
+  categories,
+  onClose,
+  onSave,
+}: {
+  categories: Array<{ id: string; name: string }>;
+  onClose: () => void;
+  onSave: (cats: Array<{ id: string; name: string }>) => void;
+}) {
+  const [draft, setDraft] = useState(() => categories.map(c => ({ ...c })));
+  const [newName, setNewName] = useState('');
+
+  const addCategory = () => {
+    const name = newName.trim();
+    if (!name) return;
+    const id = `custom_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
+    setDraft([...draft.filter(c => c.id !== 'uncategorized'), { id, name }, { id: 'uncategorized', name: '待分类' }]);
+    setNewName('');
+  };
+
+  const removeCategory = (id: string) => {
+    if (id === 'uncategorized') return;
+    setDraft(draft.filter(c => c.id !== id));
+  };
+
+  const renameCategory = (id: string, name: string) => {
+    setDraft(draft.map(c => (c.id === id ? { ...c, name } : c)));
+  };
+
+  return (
+    <div className="fixed inset-0 z-[200] flex items-center justify-center">
+      <motion.div
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 1 }}
+        exit={{ opacity: 0 }}
+        onClick={onClose}
+        className="absolute inset-0 bg-black/20 backdrop-blur-sm"
+      />
+      <motion.div
+        initial={{ opacity: 0, scale: 0.95, y: 20 }}
+        animate={{ opacity: 1, scale: 1, y: 0 }}
+        exit={{ opacity: 0, scale: 0.95, y: 20 }}
+        className="relative w-full max-w-md bg-white rounded-3xl shadow-2xl p-8 flex flex-col gap-5 max-h-[80vh]"
+      >
+        <h3 className="text-xl font-bold text-[#2C2C2C]">修改分类类别</h3>
+        <p className="text-sm text-[#8C7A70] -mt-2">新增、删除或重命名分类，保存后卡片将按新分类自动重新归类。</p>
+
+        <div className="flex-1 overflow-y-auto space-y-2 pr-1">
+          {draft.map((cat) => (
+            <div key={cat.id} className="flex items-center gap-2 group">
+              <div className="w-1.5 h-1.5 rounded-full bg-[#D4B47A] shrink-0" />
+              <input
+                type="text"
+                value={cat.name}
+                onChange={(e) => renameCategory(cat.id, e.target.value)}
+                disabled={cat.id === 'uncategorized'}
+                className="flex-1 px-3 py-2 rounded-lg border border-transparent hover:border-[#E2D5C5] focus:border-[#9E5A5A] focus:ring-1 focus:ring-[#9E5A5A]/20 outline-none text-sm text-[#2C2C2C] bg-transparent transition-all disabled:text-[#999999]"
+              />
+              {cat.id !== 'uncategorized' && (
+                <button
+                  onClick={() => removeCategory(cat.id)}
+                  className="p-1.5 text-[#CCCCCC] hover:text-[#9E5A5A] opacity-0 group-hover:opacity-100 transition-all rounded-lg hover:bg-[#9E5A5A]/10"
+                >
+                  <X className="w-4 h-4" />
+                </button>
+              )}
+            </div>
+          ))}
+        </div>
+
+        <div className="flex items-center gap-2">
+          <input
+            type="text"
+            value={newName}
+            onChange={(e) => setNewName(e.target.value)}
+            onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); addCategory(); } }}
+            placeholder="输入新分类名称"
+            className="flex-1 px-4 py-2.5 rounded-xl border border-[#E2D5C5] text-sm text-[#2C2C2C] focus:outline-none focus:ring-2 focus:ring-[#9E5A5A]/20 focus:border-[#9E5A5A] transition-all"
+          />
+          <button
+            onClick={addCategory}
+            className="p-2.5 rounded-xl bg-[#F7F6F2] text-[#5A4A42] hover:bg-[#E2D5C5] transition-colors"
+          >
+            <Plus className="w-5 h-5" />
+          </button>
+        </div>
+
+        <div className="flex items-center justify-end gap-3 mt-1">
+          <button
+            onClick={onClose}
+            className="px-6 py-2.5 rounded-xl text-[#8C7A70] font-medium hover:bg-[#F5F3F0] transition-colors"
+          >
+            取消
+          </button>
+          <button
+            onClick={() => onSave(draft)}
+            className="px-6 py-2.5 rounded-xl bg-[#9E5A5A] text-white font-medium shadow-md shadow-[#9E5A5A]/20 hover:bg-[#8A4D4D] transition-colors"
+          >
+            保存并重新分类
+          </button>
+        </div>
+      </motion.div>
+    </div>
+  );
+}
+
+// --- Category Standard Editor Modal ---
+function CategoryStandardModal({
+  onClose,
+  onConfirmReclassify,
+}: {
+  onClose: () => void;
+  onConfirmReclassify: () => void;
+}) {
+  const defaultStandard = `分类标准说明：
+本系统通过 LLM 智能分析，将收藏内容自动分类到以下类别：
+
+【产品经理】- 包含需求分析、用户研究、产品策略、项目管理、团队协作等相关内容
+
+【AI人工智能】- 包含 AI 工具使用、机器学习理论、Prompt 技巧、AI 产品观察等相关内容
+
+【做饭美食】- 包含菜谱分享、烹饪技巧、食材搭配、美食探店等相关内容
+
+【设计/美术】- 包含 UI/UX 设计、视觉设计、Figma 技巧、配色排版等相关内容
+
+【阅读思考】- 包含读书笔记、读书推荐、知识管理方法论等相关内容
+
+【待分类】- 尚未明确分类或不符合上述类别的内容
+
+LLM 在后台会根据标题、标签、摘要、正文内容进行语义分析，判断内容最符合哪个类别的定义，并自动归类。`;
+
+  const [standardText, setStandardText] = useState(defaultStandard);
+
+  return (
+    <div className="fixed inset-0 z-[200] flex items-center justify-center">
+      <motion.div
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 1 }}
+        exit={{ opacity: 0 }}
+        onClick={onClose}
+        className="absolute inset-0 bg-black/20 backdrop-blur-sm"
+      />
+      <motion.div
+        initial={{ opacity: 0, scale: 0.95, y: 20 }}
+        animate={{ opacity: 1, scale: 1, y: 0 }}
+        exit={{ opacity: 0, scale: 0.95, y: 20 }}
+        className="relative w-full max-w-3xl bg-white rounded-3xl shadow-2xl p-8 flex flex-col gap-5 max-h-[90vh]"
+      >
+        <div className="flex items-center justify-between">
+          <h3 className="text-xl font-bold text-[#2C2C2C]">修改分类标准</h3>
+          <button
+            onClick={onClose}
+            className="p-2 text-[#8C7A70] hover:text-[#5A4A42] hover:bg-[#F5F3F0] rounded-full transition-colors"
+          >
+            <X className="w-5 h-5" />
+          </button>
+        </div>
+        
+        <div className="bg-[#FAF7F7] rounded-xl p-4 border border-[#EAE8E3]">
+          <div className="flex items-center gap-2 mb-2">
+            <Sparkles className="w-4 h-4 text-[#D4B47A]" />
+            <span className="text-sm font-medium text-[#5A4A42]">当前分类标准</span>
+          </div>
+          <p className="text-xs text-[#8C7A70] leading-relaxed">
+            文本中包含分类标准的详细说明、LLM 如何贯彻执行分类标准、以及如何将内容识别为对应类别的逻辑。
+            修改分类标准后，点击「确认重新分类」，卡片将散落并按新的标准重新聚合。
+          </p>
+        </div>
+
+        <div className="flex-1 overflow-hidden flex flex-col min-h-[400px]">
+          <label className="text-sm font-medium text-[#5A4A42] mb-2">分类标准文本</label>
+          <textarea
+            value={standardText}
+            onChange={(e) => setStandardText(e.target.value)}
+            className="flex-1 w-full px-4 py-3 rounded-xl border border-[#E2D5C5] text-sm text-[#2C2C2C] focus:outline-none focus:ring-2 focus:ring-[#9E5A5A]/20 focus:border-[#9E5A5A] transition-all resize-none leading-relaxed"
+            placeholder="请输入分类标准..."
+            style={{ minHeight: '350px' }}
+          />
+        </div>
+
+        <div className="flex items-center justify-end gap-3">
+          <button
+            onClick={onClose}
+            className="px-6 py-2.5 rounded-xl text-[#8C7A70] font-medium hover:bg-[#F5F3F0] transition-colors"
+          >
+            取消
+          </button>
+          <button
+            onClick={onConfirmReclassify}
+            className="px-6 py-2.5 rounded-xl bg-[#9E5A5A] text-white font-medium shadow-md shadow-[#9E5A5A]/20 hover:bg-[#8A4D4D] transition-colors flex items-center gap-2"
+          >
+            <Wand2 className="w-4 h-4" />
+            确认重新分类
+          </button>
+        </div>
+      </motion.div>
+    </div>
   );
 }
 
@@ -1521,7 +1924,7 @@ function PlatformModal({ platform, onClose, onSave }: { platform: any, onClose: 
   const [accountLink, setAccountLink] = useState(platform.accountLink || '');
   const [isLinked, setIsLinked] = useState(platform.linked);
 
-  const Icon = platform.icon;
+  const isImageIcon = typeof platform.icon === 'string';
 
   return (
     <div className="fixed inset-0 z-[200] flex items-center justify-center">
@@ -1539,8 +1942,12 @@ function PlatformModal({ platform, onClose, onSave }: { platform: any, onClose: 
         className="relative w-full max-w-md bg-white rounded-3xl shadow-2xl p-8 flex flex-col gap-6"
       >
         <div className="flex items-center gap-4">
-          <div className={`w-12 h-12 rounded-2xl flex items-center justify-center ${platform.color} shadow-md`}>
-            <Icon className={`w-6 h-6 ${platform.textColor || 'text-white'}`} />
+          <div className="w-12 h-12 rounded-2xl flex items-center justify-center overflow-hidden shadow-md">
+            {isImageIcon ? (
+              <img src={platform.icon as string} alt={platform.name} className="w-10 h-10 object-contain" />
+            ) : (
+              React.createElement(platform.icon as React.ComponentType<{ className?: string }>, { className: 'w-6 h-6' })
+            )}
           </div>
           <div>
             <h3 className="text-xl font-bold text-[#2C2C2C]">{platform.name}</h3>
@@ -1548,7 +1955,8 @@ function PlatformModal({ platform, onClose, onSave }: { platform: any, onClose: 
               {isLinked ? '已链接' : '未链接'}
             </p>
           </div>
-          <div className="ml-auto">
+          <div className="ml-auto flex items-center gap-2">
+            <span className="text-xs text-[#8C7A70]">{isLinked ? '已启用' : '已关闭'}</span>
             <button 
               onClick={() => setIsLinked(!isLinked)}
               className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors ${isLinked ? 'bg-green-500' : 'bg-gray-200'}`}
